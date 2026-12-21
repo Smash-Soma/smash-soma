@@ -13,6 +13,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 .item{border-bottom:1px solid #eee;padding:12px 0}
 .small{width:auto;padding:8px 12px;margin:4px 4px 0 0}
 .stats{display:flex;gap:10px}.stat{flex:1;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
+.paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center;font-size:18px}
 #secret{text-align:center;color:#94a3b8;padding:25px;cursor:pointer;user-select:none}
 </style></head><body>
 <h1>🎓 SmashSoma</h1>
@@ -23,14 +24,22 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <input id="code" placeholder="School Code">
 <input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<button class="gold" onclick="showPay()">💰 Pay Subscription</button></div>
+<button class="gold" onclick="showPay()">💰 Pay Subscription - UGX 100,000 / 12 Months</button></div>
 
-<div class="card" id="payCard" style="display:none"><h2>💰 Pay Subscription - 12 Months</h2>
-<p>Pay by Mobile Money, then submit details here for approval.</p>
+<div class="card" id="payCard" style="display:none"><h2>💰 Pay Subscription</h2>
+<div class="paybox">
+<b>Pay UGX 100,000 for 12 Months</b><br><br>
+📱 MTN Mobile Money<br>
+<b style="font-size:26px">0771 218 437</b><br>
+Name: <b>Kwemoi Levi</b><br><br>
+<button class="gold" onclick="copyNumber()">📋 Copy Number</button>
+<a href="https://wa.me/256771218437?text=Hello%20SmashSoma,%20I%20have%20paid%20UGX%20100,000%20for%20my%20school%20subscription" target="_blank"><button>💬 WhatsApp SmashSoma</button></a>
+</div>
+<p><b>After paying, submit details below for approval:</b></p>
 <input id="payCode" placeholder="Your School Code e.g. KAP001">
-<input id="payAmount" type="number" placeholder="Amount Paid UGX">
+<input id="payAmount" type="number" value="100000">
 <select id="payMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option><option>Cash</option></select>
-<input id="payTxn" placeholder="Transaction ID">
+<input id="payTxn" placeholder="Transaction ID from MTN SMS">
 <input id="payPhone" placeholder="Phone Used to Pay">
 <button class="gold" onclick="submitSubPayment()">✅ Submit Payment for Approval</button></div>
 
@@ -42,7 +51,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <input id="rPhone" placeholder="Phone / WhatsApp">
 <input id="rLocation" placeholder="Location e.g. Kampala">
 <button onclick="registerSchool()">📝 Submit Registration</button>
-<p>After registration, tap Pay Subscription above.</p></div>
+<p>After registration, pay UGX 100,000 to MTN 0771 218 437 (Kwemoi Levi).</p></div>
 
 <div class="card" id="adminCard" style="display:none"><h2>👑 Super Admin</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
@@ -79,11 +88,13 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 
 <div id="app" style="display:none">
 <div class="card"><h2 id="schoolTitle"></h2><p id="expiryInfo"></p>
-<button class="gold" onclick="renewPay()">💰 Pay / Renew Subscription</button>
+<button class="gold" onclick="renewPay()">💰 Pay / Renew - UGX 100,000</button>
 <button class="red" onclick="logout()">Logout</button></div>
 
-<div class="card" id="renewCard" style="display:none"><h2>💰 Renew - 12 Months</h2>
-<input id="renAmount" type="number" placeholder="Amount Paid UGX">
+<div class="card" id="renewCard" style="display:none"><h2>💰 Renew Subscription</h2>
+<div class="paybox"><b>Pay UGX 100,000</b><br>📱 MTN: <b>0771 218 437</b><br>Name: <b>Kwemoi Levi</b>
+<button class="gold" onclick="copyNumber()">📋 Copy Number</button></div>
+<input id="renAmount" type="number" value="100000">
 <select id="renMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option><option>Cash</option></select>
 <input id="renTxn" placeholder="Transaction ID">
 <input id="renPhone" placeholder="Phone Used to Pay">
@@ -118,6 +129,7 @@ const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_pu
 const ADMIN="smash2026";
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
 let taps=0;
+function copyNumber(){navigator.clipboard.writeText("0771218437");alert("✅ Copied: 0771218437");}
 function secretTap(){taps++;if(taps>=3){adminCard.style.display="block";adminCard.scrollIntoView({behavior:"smooth"});taps=0;}}
 function fmt(d){return d?new Date(d).toDateString():"-";}
 function isExpired(s){return s.expires_at && new Date(s.expires_at)<new Date();}
@@ -128,16 +140,17 @@ async function registerSchool(){
 if(!rName.value||!rCode.value||!rPass.value||!rPhone.value)return alert("Fill school name, code, password and phone");
 const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,status:"pending"});
 if(error)return alert(error.message);
-alert("✅ Registered! Now tap Pay Subscription and submit payment.");
+alert("✅ Registered! Now pay UGX 100,000 to MTN 0771218437 Kwemoi Levi, then submit payment.");
 payCode.value=rCode.value.trim().toUpperCase();showPay();
 }
 async function submitSubPayment(){
 const codeVal=payCode.value.trim().toUpperCase();
 const {data:s}=await db.from("schools").select("*").eq("code",codeVal).single();
 if(!s)return alert("School code not found. Register first.");
+if(!payTxn.value)return alert("Enter Transaction ID from MTN SMS");
 const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:codeVal,amount:+payAmount.value,method:payMethod.value,transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});
 if(error)return alert(error.message);
-alert("✅ Payment submitted! Admin will approve and activate 12 months.");
+alert("✅ Payment submitted! Admin will verify MTN payment and activate 12 months.");
 }
 async function submitRenew(){
 const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});
@@ -156,45 +169,35 @@ statSchools.textContent=all.data?.length||0;
 statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;
 statPayPending.textContent=(allPay.data||[]).filter(x=>x.status=="pending").length;
 statMoney.textContent="✅ Approved Subscription Money: UGX "+(allPay.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
-subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> (${x.school_code})<br>👤 ${x.schools?.owner_name||""}<br>💰 UGX ${x.amount.toLocaleString()} - ${x.method||""}<br>🧾 Txn: ${x.transaction_id||""}<br>📞 ${x.phone||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅ Approve Payment + Activate 12 Months</button><button class="small orange" onclick="cancelPay('${x.id}')">❌ Cancel Payment</button><button class="small red" onclick="delPay('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments here";
+subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> (${x.school_code})<br>💰 UGX ${x.amount.toLocaleString()} - ${x.method||""}<br>🧾 Txn: ${x.transaction_id||""}<br>📞 ${x.phone||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅ Approve + Activate 12 Months</button><button class="small orange" onclick="cancelPay('${x.id}')">❌ Cancel Payment</button><button class="small red" onclick="delPay('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments here";
 schools.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>👤 ${x.owner_name||""}<br>📞 ${x.phone||""} 📍 ${x.location||""}<br>Status: <b>${x.status}${isExpired(x)?" - EXPIRED":""}</b><br>⏰ Expires: <b>${fmt(x.expires_at)}</b><br><a href="https://wa.me/${(x.phone||"").replace(/\D/g,"")}" target="_blank">💬 WhatsApp Owner</a><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve / Renew 12 Months</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌ Cancel Subscription</button><button class="small dark" onclick="resetPass('${x.id}')">🔐 Reset Password</button><button class="small red" onclick="delSchool('${x.id}')">🗑 Delete</button></div>`).join("")||"No schools here";
 }
-async function approvePay(id,school_id){
-await db.from("subscription_payments").update({status:"approved"}).eq("id",id);
-await approveSchool(school_id);
-}
-async function cancelPay(id){
-if(!confirm("Cancel this payment?"))return;
-await db.from("subscription_payments").update({status:"cancelled"}).eq("id",id);
-alert("❌ Payment cancelled");loadAdmin();
-}
-async function delPay(id){if(confirm("Delete payment record?")){await db.from("subscription_payments").delete().eq("id",id);loadAdmin();}}
+async function approvePay(id,school_id){await db.from("subscription_payments").update({status:"approved"}).eq("id",id);await approveSchool(school_id);}
+async function cancelPay(id){if(confirm("Cancel payment?")){await db.from("subscription_payments").update({status:"cancelled"}).eq("id",id);loadAdmin();}}
+async function delPay(id){if(confirm("Delete payment?")){await db.from("subscription_payments").delete().eq("id",id);loadAdmin();}}
 async function approveSchool(id){
 let exp=new Date();exp.setMonth(exp.getMonth()+12);
 const {error}=await db.from("schools").update({status:"approved",approved_at:new Date().toISOString(),expires_at:exp.toISOString()}).eq("id",id);
 if(error)return alert(error.message);
-alert("✅ School activated 12 months. Expires: "+exp.toDateString());loadAdmin();
+alert("✅ Activated 12 months. Expires: "+exp.toDateString());loadAdmin();
 }
 async function cancelSchool(id){if(confirm("Cancel subscription?")){await db.from("schools").update({status:"cancelled"}).eq("id",id);loadAdmin();}}
-async function resetPass(id){let p=prompt("New password for this school:");if(!p)return;const {error}=await db.from("schools").update({password:p}).eq("id",id);alert(error?error.message:"✅ Password reset to: "+p);}
-async function delSchool(id){if(confirm("Delete school and all data?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
-
+async function resetPass(id){let p=prompt("New password:");if(!p)return;const {error}=await db.from("schools").update({password:p}).eq("id",id);alert(error?error.message:"✅ Password reset to: "+p);}
+async function delSchool(id){if(confirm("Delete school?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
 async function login(){
 const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();
 if(!data)return alert("Wrong code or password");
-if(data.status=="pending")return alert("⏳ Not approved yet. Tap Pay Subscription and submit payment.");
+if(data.status=="pending")return alert("⏳ Not approved. Pay UGX 100,000 to MTN 0771218437 Kwemoi Levi and submit payment.");
 if(data.status=="cancelled")return alert("❌ Subscription cancelled. Pay to renew.");
-if(isExpired(data))return alert("⏰ Subscription expired "+fmt(data.expires_at)+". Pay to renew.");
+if(isExpired(data))return alert("⏰ Expired "+fmt(data.expires_at)+". Pay to renew.");
 school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();
 }
 async function changePassword(){
-if(oldPass.value!==school.password)return alert("Old password is wrong");
-if(newPass.value.length<4)return alert("New password at least 4 characters");
+if(oldPass.value!==school.password)return alert("Old password wrong");
 if(newPass.value!==confirmPass.value)return alert("Passwords do not match");
 const {error}=await db.from("schools").update({password:newPass.value}).eq("id",school.id);
 if(error)return alert(error.message);
-school.password=newPass.value;localStorage.setItem("smashSchool",JSON.stringify(school));
-alert("✅ Password changed");
+school.password=newPass.value;localStorage.setItem("smashSchool",JSON.stringify(school));alert("✅ Password changed");
 }
 function logout(){localStorage.removeItem("smashSchool");location.reload();}
 function showApp(){
