@@ -5,36 +5,53 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}
-.card{background:#fff;padding:18px;border-radius:14px;margin:15px auto;max-width:650px;box-shadow:0 2px 10px #0002}
+.card{background:#fff;padding:18px;border-radius:14px;margin:15px auto;max-width:700px;box-shadow:0 2px 10px #0002}
 h1{color:#0f766e;text-align:center}h2{color:#0f766e}
 input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
 button{background:#0f766e;color:#fff;border:0;font-weight:bold}
-.red{background:#dc2626}.item{border-bottom:1px solid #eee;padding:10px 0}
-.small{width:auto;padding:7px 12px}
+.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}
+.item{border-bottom:1px solid #eee;padding:12px 0}
+.small{width:auto;padding:8px 12px;margin:4px 4px 0 0}
+.stats{display:flex;gap:10px}.stat{flex:1;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
 </style></head><body>
 <h1>🎓 SmashSoma</h1>
 <p style="text-align:center">Smash Paperwork. Manage Your School Easily.</p>
-
 <div class="card" id="loginCard">
 <h2>🏫 School Login</h2>
-<input id="code" placeholder="School Code e.g. KAP001">
+<input id="code" placeholder="School Code e.g. TEST001">
 <input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<hr>
-<h2>👑 Super Admin: Add School</h2>
+<button onclick="login()">Login</button><hr>
+<h2>👑 Super Admin Command</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
+<button class="dark" onclick="openAdmin()">🔓 Open Command Dashboard</button>
+</div>
+<div id="adminApp" style="display:none">
+<div class="card"><h2>👑 Command Dashboard</h2>
+<div class="stats">
+<div class="stat"><b id="statSchools">0</b><br>Schools</div>
+<div class="stat"><b id="statStudents">0</b><br>Students</div>
+<div class="stat"><b id="statPending">0</b><br>Pending</div>
+</div><p><b id="statMoney"></b></p>
+<button onclick="loadAdmin()">🔄 Refresh</button>
+<button class="red" onclick="location.reload()">Close Admin</button></div>
+<div class="card"><h2>➕ Add School</h2>
 <input id="sName" placeholder="School Name">
 <input id="sCode" placeholder="School Code e.g. KAP001">
 <input id="sPass" placeholder="School Password">
 <input id="sPhone" placeholder="Phone">
-<button onclick="addSchool()">➕ Add School</button>
-<div id="schools"></div>
+<button onclick="addSchool()">Add School</button>
+<div id="schools"></div></div>
+<div class="card"><h2>💰 All Payment Records</h2>
+<select id="filterStatus" onchange="loadAdmin()">
+<option value="">All Payments</option>
+<option value="pending">⏳ Pending</option>
+<option value="approved">✅ Approved</option>
+<option value="cancelled">❌ Cancelled</option>
+</select><div id="adminPayments"></div></div>
 </div>
-
 <div id="app" style="display:none">
 <div class="card"><h2 id="schoolTitle"></h2>
 <button class="red" onclick="logout()">Logout</button></div>
-
 <div class="card"><h2>👨‍🎓 Add Student</h2>
 <input id="stName" placeholder="Student Full Name">
 <input id="stClass" placeholder="Class e.g. P5">
@@ -42,103 +59,54 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <input id="stPhone" placeholder="Parent Phone">
 <button onclick="addStudent()">➕ Add Student</button>
 <div id="students"></div></div>
-
 <div class="card"><h2>💰 Record Fees Payment</h2>
 <select id="payStudent"></select>
 <input id="payAmount" type="number" placeholder="Amount UGX">
 <input id="payTerm" placeholder="Term e.g. Term 1">
 <button onclick="addPayment()">💰 Save Payment</button>
 <h3 id="totalFees"></h3><div id="payments"></div></div>
-
-<div class="card"><h2>✅ Attendance Today</h2>
-<div id="attendance"></div></div>
+<div class="card"><h2>✅ Attendance Today</h2><div id="attendance"></div></div>
 </div>
-
 <script>
-const db=supabase.createClient(
-"https://vrtfmsuyjmahwplcbioe.supabase.co",
-"sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
+const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
 const ADMIN="smash2026";
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
 let students=[];
-
-async function addSchool(){
- if(adminPass.value!==ADMIN)return alert("Wrong admin password");
- const {error}=await db.from("schools").insert({
-  name:sName.value,code:sCode.value.trim().toUpperCase(),
-  password:sPass.value,phone:sPhone.value});
- if(error)return alert(error.message);
- alert("✅ School added");loadSchools();
+function openAdmin(){if(adminPass.value!==ADMIN)return alert("Wrong admin password");loginCard.style.display="none";adminApp.style.display="block";loadAdmin();}
+async function loadAdmin(){
+const s=await db.from("schools").select("*").order("created_at",{ascending:false});
+const st=await db.from("students").select("id");
+let q=db.from("payments").select("*,students(full_name,class_name),schools(name,code)").order("created_at",{ascending:false});
+if(filterStatus.value)q=q.eq("status",filterStatus.value);
+const p=await q;const all=await db.from("payments").select("*");
+statSchools.textContent=s.data?.length||0;
+statStudents.textContent=st.data?.length||0;
+statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;
+statMoney.textContent="✅ Approved Total: UGX "+(all.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
+schools.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>📞 ${x.phone||""}<br><button class="small red" onclick="delSchool('${x.id}')">Delete School</button></div>`).join("");
+adminPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.students?.full_name||"Student"}</b> ${x.students?.class_name||""}<br>🏫 ${x.schools?.name||""} (${x.schools?.code||""})<br>💰 UGX ${x.amount.toLocaleString()} - ${x.term||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="setStatus('${x.id}','approved')">✅ Approve</button><button class="small orange" onclick="setStatus('${x.id}','cancelled')">❌ Cancel</button><button class="small red" onclick="delPayment('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments found";
 }
-async function loadSchools(){
- const {data}=await db.from("schools").select("*").order("created_at");
- schools.innerHTML=(data||[]).map(s=>
- `<div class="item"><b>${s.name}</b> - ${s.code}</div>`).join("");
-}
-async function login(){
- const {data}=await db.from("schools").select("*")
-  .eq("code",code.value.trim().toUpperCase())
-  .eq("password",pass.value).single();
- if(!data)return alert("Wrong code or password");
- school=data;localStorage.setItem("smashSchool",JSON.stringify(school));
- showApp();
-}
+async function setStatus(id,status){const {error}=await db.from("payments").update({status}).eq("id",id);if(error)return alert(error.message);alert("✅ Payment "+status);loadAdmin();}
+async function delPayment(id){if(!confirm("Delete this payment?"))return;await db.from("payments").delete().eq("id",id);loadAdmin();}
+async function delSchool(id){if(!confirm("Delete school and all data?"))return;await db.from("schools").delete().eq("id",id);loadAdmin();}
+async function addSchool(){const {error}=await db.from("schools").insert({name:sName.value,code:sCode.value.trim().toUpperCase(),password:sPass.value,phone:sPhone.value});if(error)return alert(error.message);alert("✅ School added");loadAdmin();}
+async function login(){const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();if(!data)return alert("Wrong code or password");school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();}
 function logout(){localStorage.removeItem("smashSchool");location.reload();}
-function showApp(){
- if(!school)return;
- loginCard.style.display="none";app.style.display="block";
- schoolTitle.textContent="🏫 "+school.name+" ("+school.code+")";
- loadStudents();loadPayments();
-}
-async function addStudent(){
- const {error}=await db.from("students").insert({
-  school_id:school.id,full_name:stName.value,
-  class_name:stClass.value,gender:stGender.value,
-  parent_phone:stPhone.value});
- if(error)return alert(error.message);
- stName.value="";loadStudents();
-}
+function showApp(){if(!school)return;loginCard.style.display="none";app.style.display="block";schoolTitle.textContent="🏫 "+school.name+" ("+school.code+")";loadStudents();loadPayments();}
+async function addStudent(){const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:stClass.value,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();}
 async function loadStudents(){
- const {data}=await db.from("students").select("*")
-  .eq("school_id",school.id).order("class_name");
- students=data||[];
- document.getElementById("students").innerHTML=students.map(s=>
- `<div class="item"><b>${s.full_name}</b> - ${s.class_name}
- <button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")
- ||"No students yet";
- payStudent.innerHTML=students.map(s=>
- `<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
- attendance.innerHTML=students.map(s=>
- `<div class="item"><b>${s.full_name}</b> ${s.class_name}<br>
- <button class="small" onclick="mark('${s.id}','present')">✅ Present</button>
- <button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
+const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");students=data||[];
+document.getElementById("students").innerHTML=students.map(s=>`<div class="item"><b>${s.full_name}</b> - ${s.class_name} <button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"No students yet";
+payStudent.innerHTML=students.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
+attendance.innerHTML=students.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
 }
-async function delStudent(id){
- if(!confirm("Delete student?"))return;
- await db.from("students").delete().eq("id",id);loadStudents();
-}
-async function addPayment(){
- const {error}=await db.from("payments").insert({
-  school_id:school.id,student_id:payStudent.value,
-  amount:+payAmount.value,term:payTerm.value});
- if(error)return alert(error.message);
- alert("✅ Payment saved");loadPayments();
-}
+async function delStudent(id){if(!confirm("Delete student?"))return;await db.from("students").delete().eq("id",id);loadStudents();}
+async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+payAmount.value,term:payTerm.value,status:"pending"});if(error)return alert(error.message);alert("✅ Payment saved, waiting approval");loadPayments();}
 async function loadPayments(){
- const {data}=await db.from("payments")
-  .select("*,students(full_name,class_name)")
-  .eq("school_id",school.id).order("created_at",{ascending:false});
- const total=(data||[]).reduce((a,p)=>a+p.amount,0);
- totalFees.textContent="Total Collected: UGX "+total.toLocaleString();
- payments.innerHTML=(data||[]).map(p=>
- `<div class="item"><b>${p.students?.full_name||""}</b>
- UGX ${p.amount.toLocaleString()} - ${p.term||""}</div>`).join("");
+const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});
+totalFees.textContent="Approved Collected: UGX "+(data||[]).filter(p=>p.status=="approved").reduce((a,p)=>a+p.amount,0).toLocaleString();
+payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> UGX ${p.amount.toLocaleString()} - ${p.term||""} - <b>${p.status}</b></div>`).join("");
 }
-async function mark(student_id,status){
- const {error}=await db.from("attendance").upsert(
-  {school_id:school.id,student_id,status},
-  {onConflict:"student_id,date"});
- alert(error?error.message:"✅ Marked "+status);
-}
-loadSchools();showApp();
+async function mark(student_id,status){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id,status},{onConflict:"student_id,date"});alert(error?error.message:"✅ Marked "+status);}
+showApp();
 </script></body></html>
