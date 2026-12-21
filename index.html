@@ -9,7 +9,7 @@ body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}
 h1{color:#0f766e;text-align:center}h2{color:#0f766e}
 input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
 button{background:#0f766e;color:#fff;border:0;font-weight:bold}
-.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}
+.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}
 .item{border-bottom:1px solid #eee;padding:12px 0}
 .small{width:auto;padding:8px 12px;margin:4px 4px 0 0}
 .stats{display:flex;gap:10px}.stat{flex:1;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
@@ -22,7 +22,17 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <div class="card"><h2>🏫 School Login</h2>
 <input id="code" placeholder="School Code">
 <input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button></div>
+<button onclick="login()">Login</button>
+<button class="gold" onclick="showPay()">💰 Pay Subscription</button></div>
+
+<div class="card" id="payCard" style="display:none"><h2>💰 Pay Subscription - 12 Months</h2>
+<p>Pay by Mobile Money, then submit details here for approval.</p>
+<input id="payCode" placeholder="Your School Code e.g. KAP001">
+<input id="payAmount" type="number" placeholder="Amount Paid UGX">
+<select id="payMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option><option>Cash</option></select>
+<input id="payTxn" placeholder="Transaction ID">
+<input id="payPhone" placeholder="Phone Used to Pay">
+<button class="gold" onclick="submitSubPayment()">✅ Submit Payment for Approval</button></div>
 
 <div class="card"><h2>📝 Register Your School</h2>
 <input id="rOwner" placeholder="Owner / Headteacher Name">
@@ -32,7 +42,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <input id="rPhone" placeholder="Phone / WhatsApp">
 <input id="rLocation" placeholder="Location e.g. Kampala">
 <button onclick="registerSchool()">📝 Submit Registration</button>
-<p>Subscription is 12 months after approval. Pay SmashSoma to be approved.</p></div>
+<p>After registration, tap Pay Subscription above.</p></div>
 
 <div class="card" id="adminCard" style="display:none"><h2>👑 Super Admin</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
@@ -45,10 +55,18 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <div class="stats">
 <div class="stat"><b id="statSchools">0</b><br>Schools</div>
 <div class="stat"><b id="statPending">0</b><br>Waiting</div>
-<div class="stat"><b id="statExpired">0</b><br>Expired</div>
-</div>
+<div class="stat"><b id="statPayPending">0</b><br>Payments Pending</div>
+</div><p><b id="statMoney"></b></p>
 <button onclick="loadAdmin()">🔄 Refresh</button>
 <button class="red" onclick="location.reload()">Close Admin</button></div>
+
+<div class="card"><h2>💰 Subscription Payment Approvals</h2>
+<select id="filterPay" onchange="loadAdmin()">
+<option value="pending">⏳ Pending Payments</option>
+<option value="approved">✅ Approved Payments</option>
+<option value="cancelled">❌ Cancelled Payments</option>
+<option value="">All Payments</option>
+</select><div id="subPayments"></div></div>
 
 <div class="card"><h2>🏫 School Subscriptions</h2>
 <select id="filterSchool" onchange="loadAdmin()">
@@ -60,9 +78,16 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 </div>
 
 <div id="app" style="display:none">
-<div class="card"><h2 id="schoolTitle"></h2>
-<p id="expiryInfo"></p>
+<div class="card"><h2 id="schoolTitle"></h2><p id="expiryInfo"></p>
+<button class="gold" onclick="renewPay()">💰 Pay / Renew Subscription</button>
 <button class="red" onclick="logout()">Logout</button></div>
+
+<div class="card" id="renewCard" style="display:none"><h2>💰 Renew - 12 Months</h2>
+<input id="renAmount" type="number" placeholder="Amount Paid UGX">
+<select id="renMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option><option>Cash</option></select>
+<input id="renTxn" placeholder="Transaction ID">
+<input id="renPhone" placeholder="Phone Used to Pay">
+<button class="gold" onclick="submitRenew()">✅ Submit Payment for Approval</button></div>
 
 <div class="card"><h2>🔐 Change Password</h2>
 <input id="oldPass" type="password" placeholder="Old Password">
@@ -80,7 +105,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 
 <div class="card"><h2>💰 Record Fees Payment</h2>
 <select id="payStudent"></select>
-<input id="payAmount" type="number" placeholder="Amount UGX">
+<input id="feesAmount" type="number" placeholder="Amount UGX">
 <input id="payTerm" placeholder="Term e.g. Term 1">
 <button onclick="addPayment()">💰 Save Payment</button>
 <h3 id="totalFees"></h3><div id="payments"></div></div>
@@ -96,59 +121,80 @@ let taps=0;
 function secretTap(){taps++;if(taps>=3){adminCard.style.display="block";adminCard.scrollIntoView({behavior:"smooth"});taps=0;}}
 function fmt(d){return d?new Date(d).toDateString():"-";}
 function isExpired(s){return s.expires_at && new Date(s.expires_at)<new Date();}
+function showPay(){payCard.style.display="block";payCard.scrollIntoView({behavior:"smooth"});}
+function renewPay(){renewCard.style.display="block";renewCard.scrollIntoView({behavior:"smooth"});}
 
 async function registerSchool(){
 if(!rName.value||!rCode.value||!rPass.value||!rPhone.value)return alert("Fill school name, code, password and phone");
 const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,status:"pending"});
 if(error)return alert(error.message);
-alert("✅ Registration submitted! Pay SmashSoma for 12 months subscription, admin will approve you.");
+alert("✅ Registered! Now tap Pay Subscription and submit payment.");
+payCode.value=rCode.value.trim().toUpperCase();showPay();
+}
+async function submitSubPayment(){
+const codeVal=payCode.value.trim().toUpperCase();
+const {data:s}=await db.from("schools").select("*").eq("code",codeVal).single();
+if(!s)return alert("School code not found. Register first.");
+const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:codeVal,amount:+payAmount.value,method:payMethod.value,transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});
+if(error)return alert(error.message);
+alert("✅ Payment submitted! Admin will approve and activate 12 months.");
+}
+async function submitRenew(){
+const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});
+if(error)return alert(error.message);
+alert("✅ Renewal payment submitted for approval.");
 }
 function openAdmin(){if(adminPass.value!==ADMIN)return alert("Wrong admin password");home.style.display="none";adminApp.style.display="block";loadAdmin();}
 async function loadAdmin(){
 let q=db.from("schools").select("*").order("created_at",{ascending:false});
 if(filterSchool.value)q=q.eq("status",filterSchool.value);
 const s=await q;const all=await db.from("schools").select("*");
+let pq=db.from("subscription_payments").select("*,schools(name,owner_name,phone)").order("created_at",{ascending:false});
+if(filterPay.value)pq=pq.eq("status",filterPay.value);
+const p=await pq;const allPay=await db.from("subscription_payments").select("*");
 statSchools.textContent=all.data?.length||0;
 statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;
-statExpired.textContent=(all.data||[]).filter(x=>x.status=="approved"&&isExpired(x)).length;
-schools.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>👤 ${x.owner_name||""}<br>📞 ${x.phone||""} 📍 ${x.location||""}<br>Status: <b>${x.status}${isExpired(x)?" - EXPIRED":""}</b><br>📅 Approved: ${fmt(x.approved_at)}<br>⏰ Expires: <b>${fmt(x.expires_at)}</b><br><a href="https://wa.me/${(x.phone||"").replace(/\D/g,"")}" target="_blank">💬 WhatsApp Owner</a><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve / Renew 12 Months</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌ Cancel Subscription</button><button class="small dark" onclick="resetPass('${x.id}')">🔐 Reset Password</button><button class="small red" onclick="delSchool('${x.id}')">🗑 Delete</button></div>`).join("")||"No schools here";
+statPayPending.textContent=(allPay.data||[]).filter(x=>x.status=="pending").length;
+statMoney.textContent="✅ Approved Subscription Money: UGX "+(allPay.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
+subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> (${x.school_code})<br>👤 ${x.schools?.owner_name||""}<br>💰 UGX ${x.amount.toLocaleString()} - ${x.method||""}<br>🧾 Txn: ${x.transaction_id||""}<br>📞 ${x.phone||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅ Approve Payment + Activate 12 Months</button><button class="small orange" onclick="cancelPay('${x.id}')">❌ Cancel Payment</button><button class="small red" onclick="delPay('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments here";
+schools.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>👤 ${x.owner_name||""}<br>📞 ${x.phone||""} 📍 ${x.location||""}<br>Status: <b>${x.status}${isExpired(x)?" - EXPIRED":""}</b><br>⏰ Expires: <b>${fmt(x.expires_at)}</b><br><a href="https://wa.me/${(x.phone||"").replace(/\D/g,"")}" target="_blank">💬 WhatsApp Owner</a><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve / Renew 12 Months</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌ Cancel Subscription</button><button class="small dark" onclick="resetPass('${x.id}')">🔐 Reset Password</button><button class="small red" onclick="delSchool('${x.id}')">🗑 Delete</button></div>`).join("")||"No schools here";
 }
+async function approvePay(id,school_id){
+await db.from("subscription_payments").update({status:"approved"}).eq("id",id);
+await approveSchool(school_id);
+}
+async function cancelPay(id){
+if(!confirm("Cancel this payment?"))return;
+await db.from("subscription_payments").update({status:"cancelled"}).eq("id",id);
+alert("❌ Payment cancelled");loadAdmin();
+}
+async function delPay(id){if(confirm("Delete payment record?")){await db.from("subscription_payments").delete().eq("id",id);loadAdmin();}}
 async function approveSchool(id){
 let exp=new Date();exp.setMonth(exp.getMonth()+12);
 const {error}=await db.from("schools").update({status:"approved",approved_at:new Date().toISOString(),expires_at:exp.toISOString()}).eq("id",id);
 if(error)return alert(error.message);
-alert("✅ Approved for 12 months. Expires: "+exp.toDateString());loadAdmin();
+alert("✅ School activated 12 months. Expires: "+exp.toDateString());loadAdmin();
 }
-async function cancelSchool(id){
-if(!confirm("Cancel this school subscription? They will not login."))return;
-await db.from("schools").update({status:"cancelled"}).eq("id",id);
-alert("❌ Subscription cancelled");loadAdmin();
-}
-async function resetPass(id){
-let p=prompt("Enter new password for this school:");
-if(!p)return;
-const {error}=await db.from("schools").update({password:p}).eq("id",id);
-alert(error?error.message:"✅ Password reset to: "+p);
-}
+async function cancelSchool(id){if(confirm("Cancel subscription?")){await db.from("schools").update({status:"cancelled"}).eq("id",id);loadAdmin();}}
+async function resetPass(id){let p=prompt("New password for this school:");if(!p)return;const {error}=await db.from("schools").update({password:p}).eq("id",id);alert(error?error.message:"✅ Password reset to: "+p);}
 async function delSchool(id){if(confirm("Delete school and all data?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
 
 async function login(){
 const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();
 if(!data)return alert("Wrong code or password");
-if(data.status=="pending")return alert("⏳ Not approved yet. Pay SmashSoma subscription and wait for approval.");
-if(data.status=="cancelled")return alert("❌ Subscription cancelled. Contact SmashSoma to renew.");
-if(isExpired(data))return alert("⏰ Subscription expired on "+fmt(data.expires_at)+". Contact SmashSoma to renew for 12 months.");
+if(data.status=="pending")return alert("⏳ Not approved yet. Tap Pay Subscription and submit payment.");
+if(data.status=="cancelled")return alert("❌ Subscription cancelled. Pay to renew.");
+if(isExpired(data))return alert("⏰ Subscription expired "+fmt(data.expires_at)+". Pay to renew.");
 school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();
 }
 async function changePassword(){
 if(oldPass.value!==school.password)return alert("Old password is wrong");
-if(newPass.value.length<4)return alert("New password must be at least 4 characters");
-if(newPass.value!==confirmPass.value)return alert("New passwords do not match");
+if(newPass.value.length<4)return alert("New password at least 4 characters");
+if(newPass.value!==confirmPass.value)return alert("Passwords do not match");
 const {error}=await db.from("schools").update({password:newPass.value}).eq("id",school.id);
 if(error)return alert(error.message);
 school.password=newPass.value;localStorage.setItem("smashSchool",JSON.stringify(school));
-oldPass.value=newPass.value=confirmPass.value="";
-alert("✅ Password changed successfully");
+alert("✅ Password changed");
 }
 function logout(){localStorage.removeItem("smashSchool");location.reload();}
 function showApp(){
@@ -167,7 +213,7 @@ payStudent.innerHTML=list.map(s=>`<option value="${s.id}">${s.full_name} - ${s.c
 attendance.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
 }
 async function delStudent(id){if(confirm("Delete student?")){await db.from("students").delete().eq("id",id);loadStudents();}}
-async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+payAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Payment saved");loadPayments();}
+async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Payment saved");loadPayments();}
 async function loadPayments(){
 const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});
 totalFees.textContent="Total Collected: UGX "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();
