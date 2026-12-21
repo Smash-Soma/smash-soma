@@ -16,31 +16,46 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 </style></head><body>
 <h1>🎓 SmashSoma</h1>
 <p style="text-align:center">Smash Paperwork. Manage Your School Easily.</p>
-<div class="card" id="loginCard">
-<h2>🏫 School Login</h2>
-<input id="code" placeholder="School Code e.g. TEST001">
+
+<div id="home">
+<div class="card"><h2>🏫 School Login</h2>
+<input id="code" placeholder="School Code">
 <input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button><hr>
-<h2>👑 Super Admin Command</h2>
+<button onclick="login()">Login</button></div>
+
+<div class="card"><h2>📝 Register Your School</h2>
+<input id="rOwner" placeholder="Owner / Headteacher Name">
+<input id="rName" placeholder="School Name">
+<input id="rCode" placeholder="Choose School Code e.g. KAP001">
+<input id="rPass" placeholder="Choose Password">
+<input id="rPhone" placeholder="Phone / WhatsApp">
+<input id="rLocation" placeholder="Location e.g. Kampala">
+<button onclick="registerSchool()">📝 Submit Registration</button>
+<p>After submitting, pay SmashSoma and wait for approval.</p></div>
+
+<div class="card"><h2>👑 Super Admin Command</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
-<button class="dark" onclick="openAdmin()">🔓 Open Command Dashboard</button>
+<button class="dark" onclick="openAdmin()">🔓 Open Command Dashboard</button></div>
 </div>
+
 <div id="adminApp" style="display:none">
 <div class="card"><h2>👑 Command Dashboard</h2>
 <div class="stats">
 <div class="stat"><b id="statSchools">0</b><br>Schools</div>
+<div class="stat"><b id="statPendingSchools">0</b><br>Waiting Approval</div>
 <div class="stat"><b id="statStudents">0</b><br>Students</div>
-<div class="stat"><b id="statPending">0</b><br>Pending</div>
 </div><p><b id="statMoney"></b></p>
 <button onclick="loadAdmin()">🔄 Refresh</button>
 <button class="red" onclick="location.reload()">Close Admin</button></div>
-<div class="card"><h2>➕ Add School</h2>
-<input id="sName" placeholder="School Name">
-<input id="sCode" placeholder="School Code e.g. KAP001">
-<input id="sPass" placeholder="School Password">
-<input id="sPhone" placeholder="Phone">
-<button onclick="addSchool()">Add School</button>
-<div id="schools"></div></div>
+
+<div class="card"><h2>🏫 School Registrations</h2>
+<select id="filterSchool" onchange="loadAdmin()">
+<option value="pending">⏳ Waiting Approval</option>
+<option value="approved">✅ Approved Schools</option>
+<option value="cancelled">❌ Cancelled</option>
+<option value="">All Schools</option>
+</select><div id="schools"></div></div>
+
 <div class="card"><h2>💰 All Payment Records</h2>
 <select id="filterStatus" onchange="loadAdmin()">
 <option value="">All Payments</option>
@@ -49,6 +64,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <option value="cancelled">❌ Cancelled</option>
 </select><div id="adminPayments"></div></div>
 </div>
+
 <div id="app" style="display:none">
 <div class="card"><h2 id="schoolTitle"></h2>
 <button class="red" onclick="logout()">Logout</button></div>
@@ -67,41 +83,57 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <h3 id="totalFees"></h3><div id="payments"></div></div>
 <div class="card"><h2>✅ Attendance Today</h2><div id="attendance"></div></div>
 </div>
+
 <script>
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
 const ADMIN="smash2026";
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
-let students=[];
-function openAdmin(){if(adminPass.value!==ADMIN)return alert("Wrong admin password");loginCard.style.display="none";adminApp.style.display="block";loadAdmin();}
-async function loadAdmin(){
-const s=await db.from("schools").select("*").order("created_at",{ascending:false});
-const st=await db.from("students").select("id");
-let q=db.from("payments").select("*,students(full_name,class_name),schools(name,code)").order("created_at",{ascending:false});
-if(filterStatus.value)q=q.eq("status",filterStatus.value);
-const p=await q;const all=await db.from("payments").select("*");
-statSchools.textContent=s.data?.length||0;
-statStudents.textContent=st.data?.length||0;
-statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;
-statMoney.textContent="✅ Approved Total: UGX "+(all.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
-schools.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>📞 ${x.phone||""}<br><button class="small red" onclick="delSchool('${x.id}')">Delete School</button></div>`).join("");
-adminPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.students?.full_name||"Student"}</b> ${x.students?.class_name||""}<br>🏫 ${x.schools?.name||""} (${x.schools?.code||""})<br>💰 UGX ${x.amount.toLocaleString()} - ${x.term||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="setStatus('${x.id}','approved')">✅ Approve</button><button class="small orange" onclick="setStatus('${x.id}','cancelled')">❌ Cancel</button><button class="small red" onclick="delPayment('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments found";
+
+async function registerSchool(){
+if(!rName.value||!rCode.value||!rPass.value||!rPhone.value)return alert("Fill school name, code, password and phone");
+const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,status:"pending"});
+if(error)return alert(error.message);
+alert("✅ Registration submitted! Pay SmashSoma, then admin will approve you.");
 }
-async function setStatus(id,status){const {error}=await db.from("payments").update({status}).eq("id",id);if(error)return alert(error.message);alert("✅ Payment "+status);loadAdmin();}
-async function delPayment(id){if(!confirm("Delete this payment?"))return;await db.from("payments").delete().eq("id",id);loadAdmin();}
-async function delSchool(id){if(!confirm("Delete school and all data?"))return;await db.from("schools").delete().eq("id",id);loadAdmin();}
-async function addSchool(){const {error}=await db.from("schools").insert({name:sName.value,code:sCode.value.trim().toUpperCase(),password:sPass.value,phone:sPhone.value});if(error)return alert(error.message);alert("✅ School added");loadAdmin();}
-async function login(){const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();if(!data)return alert("Wrong code or password");school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();}
+function openAdmin(){if(adminPass.value!==ADMIN)return alert("Wrong admin password");home.style.display="none";adminApp.style.display="block";loadAdmin();}
+async function loadAdmin(){
+let q=db.from("schools").select("*").order("created_at",{ascending:false});
+if(filterSchool.value)q=q.eq("status",filterSchool.value);
+const s=await q;
+const allSchools=await db.from("schools").select("*");
+const st=await db.from("students").select("id");
+let pq=db.from("payments").select("*,students(full_name,class_name),schools(name,code)").order("created_at",{ascending:false});
+if(filterStatus.value)pq=pq.eq("status",filterStatus.value);
+const p=await pq;const all=await db.from("payments").select("*");
+statSchools.textContent=allSchools.data?.length||0;
+statPendingSchools.textContent=(allSchools.data||[]).filter(x=>x.status=="pending").length;
+statStudents.textContent=st.data?.length||0;
+statMoney.textContent="✅ Approved Fees: UGX "+(all.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
+schools.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>👤 ${x.owner_name||""}<br>📞 ${x.phone||""} 📍 ${x.location||""}<br>Status: <b>${x.status}</b><br><a href="https://wa.me/${(x.phone||"").replace(/\D/g,"")}" target="_blank">💬 WhatsApp Owner</a><br><button class="small" onclick="setSchool('${x.id}','approved')">✅ Approve After Payment</button><button class="small orange" onclick="setSchool('${x.id}','cancelled')">❌ Cancel</button><button class="small red" onclick="delSchool('${x.id}')">🗑 Delete</button></div>`).join("")||"No schools here";
+adminPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.students?.full_name||"Student"}</b> ${x.students?.class_name||""}<br>🏫 ${x.schools?.name||""}<br>💰 UGX ${x.amount.toLocaleString()} - ${x.term||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="setStatus('${x.id}','approved')">✅ Approve</button><button class="small orange" onclick="setStatus('${x.id}','cancelled')">❌ Cancel</button><button class="small red" onclick="delPayment('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments";
+}
+async function setSchool(id,status){const {error}=await db.from("schools").update({status}).eq("id",id);if(error)return alert(error.message);alert("✅ School "+status);loadAdmin();}
+async function setStatus(id,status){await db.from("payments").update({status}).eq("id",id);loadAdmin();}
+async function delPayment(id){if(confirm("Delete payment?")){await db.from("payments").delete().eq("id",id);loadAdmin();}}
+async function delSchool(id){if(confirm("Delete school and all data?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
+async function login(){
+const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();
+if(!data)return alert("Wrong code or password");
+if(data.status!="approved")return alert("⏳ Your school is not approved yet. Please pay SmashSoma and wait for approval.");
+school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();
+}
 function logout(){localStorage.removeItem("smashSchool");location.reload();}
-function showApp(){if(!school)return;loginCard.style.display="none";app.style.display="block";schoolTitle.textContent="🏫 "+school.name+" ("+school.code+")";loadStudents();loadPayments();}
+function showApp(){if(!school)return;home.style.display="none";app.style.display="block";schoolTitle.textContent="🏫 "+school.name+" ("+school.code+")";loadStudents();loadPayments();}
 async function addStudent(){const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:stClass.value,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();}
 async function loadStudents(){
-const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");students=data||[];
-document.getElementById("students").innerHTML=students.map(s=>`<div class="item"><b>${s.full_name}</b> - ${s.class_name} <button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"No students yet";
-payStudent.innerHTML=students.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
-attendance.innerHTML=students.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
+const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");
+const list=data||[];
+students.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b> - ${s.class_name} <button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"No students yet";
+payStudent.innerHTML=list.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
+attendance.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
 }
-async function delStudent(id){if(!confirm("Delete student?"))return;await db.from("students").delete().eq("id",id);loadStudents();}
-async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+payAmount.value,term:payTerm.value,status:"pending"});if(error)return alert(error.message);alert("✅ Payment saved, waiting approval");loadPayments();}
+async function delStudent(id){if(confirm("Delete student?")){await db.from("students").delete().eq("id",id);loadStudents();}}
+async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+payAmount.value,term:payTerm.value,status:"pending"});if(error)return alert(error.message);alert("✅ Payment saved");loadPayments();}
 async function loadPayments(){
 const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});
 totalFees.textContent="Approved Collected: UGX "+(data||[]).filter(p=>p.status=="approved").reduce((a,p)=>a+p.amount,0).toLocaleString();
