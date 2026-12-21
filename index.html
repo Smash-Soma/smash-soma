@@ -13,6 +13,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 .item{border-bottom:1px solid #eee;padding:12px 0}
 .small{width:auto;padding:8px 12px;margin:4px 4px 0 0}
 .stats{display:flex;gap:10px}.stat{flex:1;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
+#secret{text-align:center;color:#94a3b8;padding:25px;cursor:pointer;user-select:none}
 </style></head><body>
 <h1>🎓 SmashSoma</h1>
 <p style="text-align:center">Smash Paperwork. Manage Your School Easily.</p>
@@ -33,9 +34,11 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <button onclick="registerSchool()">📝 Submit Registration</button>
 <p>After submitting, pay SmashSoma and wait for approval.</p></div>
 
-<div class="card"><h2>👑 Super Admin Command</h2>
+<div class="card" id="adminCard" style="display:none"><h2>👑 Super Admin Command</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
 <button class="dark" onclick="openAdmin()">🔓 Open Command Dashboard</button></div>
+
+<div id="secret" onclick="secretTap()">© SmashSoma</div>
 </div>
 
 <div id="adminApp" style="display:none">
@@ -47,7 +50,6 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 </div><p><b id="statMoney"></b></p>
 <button onclick="loadAdmin()">🔄 Refresh</button>
 <button class="red" onclick="location.reload()">Close Admin</button></div>
-
 <div class="card"><h2>🏫 School Registrations</h2>
 <select id="filterSchool" onchange="loadAdmin()">
 <option value="pending">⏳ Waiting Approval</option>
@@ -55,7 +57,6 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <option value="cancelled">❌ Cancelled</option>
 <option value="">All Schools</option>
 </select><div id="schools"></div></div>
-
 <div class="card"><h2>💰 All Payment Records</h2>
 <select id="filterStatus" onchange="loadAdmin()">
 <option value="">All Payments</option>
@@ -88,7 +89,8 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
 const ADMIN="smash2026";
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
-
+let taps=0;
+function secretTap(){taps++;if(taps>=3){adminCard.style.display="block";adminCard.scrollIntoView({behavior:"smooth"});taps=0;}}
 async function registerSchool(){
 if(!rName.value||!rCode.value||!rPass.value||!rPhone.value)return alert("Fill school name, code, password and phone");
 const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,status:"pending"});
@@ -99,8 +101,7 @@ function openAdmin(){if(adminPass.value!==ADMIN)return alert("Wrong admin passwo
 async function loadAdmin(){
 let q=db.from("schools").select("*").order("created_at",{ascending:false});
 if(filterSchool.value)q=q.eq("status",filterSchool.value);
-const s=await q;
-const allSchools=await db.from("schools").select("*");
+const s=await q;const allSchools=await db.from("schools").select("*");
 const st=await db.from("students").select("id");
 let pq=db.from("payments").select("*,students(full_name,class_name),schools(name,code)").order("created_at",{ascending:false});
 if(filterStatus.value)pq=pq.eq("status",filterStatus.value);
@@ -126,8 +127,7 @@ function logout(){localStorage.removeItem("smashSchool");location.reload();}
 function showApp(){if(!school)return;home.style.display="none";app.style.display="block";schoolTitle.textContent="🏫 "+school.name+" ("+school.code+")";loadStudents();loadPayments();}
 async function addStudent(){const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:stClass.value,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();}
 async function loadStudents(){
-const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");
-const list=data||[];
+const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");const list=data||[];
 students.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b> - ${s.class_name} <button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"No students yet";
 payStudent.innerHTML=list.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
 attendance.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
