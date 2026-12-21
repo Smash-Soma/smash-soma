@@ -12,33 +12,30 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 .red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}
 .item{border-bottom:1px solid #eee;padding:12px 0}
 .small{width:auto;padding:8px 12px;margin:4px 4px 0 0}
-.stats{display:flex;gap:10px}.stat{flex:1;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
-.paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center;font-size:18px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:90px;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
+.paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center}
 .details{background:#f8fafc;padding:12px;border-radius:10px;margin-top:8px;line-height:1.7}
-#secret{text-align:center;color:#94a3b8;padding:25px;cursor:pointer;user-select:none}
+.menu{display:flex;gap:6px;flex-wrap:wrap}.menu button{flex:1;min-width:100px}
+#secret{text-align:center;color:#94a3b8;padding:25px;cursor:pointer}
 </style></head><body>
 <h1>🎓 SmashSoma</h1>
 <p style="text-align:center">Smash Paperwork. Manage Your School Easily.</p>
 
 <div id="home">
-<div class="card"><h2>🏫 School Login</h2>
+<div class="card"><h2>🏫 School Owner Login</h2>
 <input id="code" placeholder="School Code">
 <input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<button class="gold" onclick="showPay()">💰 Pay Subscription - UGX <span class="priceText">100,000</span> / 12 Months</button></div>
+<button onclick="login()">Login to My Dashboard</button>
+<button class="gold" onclick="showPay()">💰 Pay Subscription - UGX <span class="priceText">50,000</span> / 12 Months</button></div>
 
 <div class="card" id="payCard" style="display:none"><h2>💰 Pay Subscription</h2>
-<div class="paybox"><b>Pay UGX <span class="priceText">100,000</span> for 12 Months</b><br><br>📱 MTN Mobile Money<br>
-<b style="font-size:26px">0771 218 437</b><br>Name: <b>Kwemoi Levi</b><br>
+<div class="paybox"><b>Pay UGX <span class="priceText">50,000</span> for 12 Months</b><br>📱 MTN<br><b style="font-size:26px">0771 218 437</b><br>Kwemoi Levi<br>
 <button class="gold" onclick="copyNumber()">📋 Copy Number</button>
-<a href="https://wa.me/256771218437" target="_blank"><button>💬 WhatsApp SmashSoma</button></a></div>
-<p><b>After paying, submit details:</b></p>
-<input id="payCode" placeholder="Your School Code">
-<input id="payAmount" type="number">
+<a href="https://wa.me/256771218437" target="_blank"><button>💬 WhatsApp</button></a></div>
+<input id="payCode" placeholder="School Code"><input id="payAmount" type="number">
 <select id="payMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option><option>Cash</option></select>
-<input id="payTxn" placeholder="Transaction ID">
-<input id="payPhone" placeholder="Phone Used to Pay">
-<button class="gold" onclick="submitSubPayment()">✅ Submit Payment for Approval</button></div>
+<input id="payTxn" placeholder="Transaction ID"><input id="payPhone" placeholder="Phone Used">
+<button class="gold" onclick="submitSubPayment()">✅ Submit Payment</button></div>
 
 <div class="card"><h2>📝 Register Your School</h2>
 <input id="rOwner" placeholder="Owner / Headteacher Name">
@@ -48,199 +45,185 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}
 <input id="rPhone" placeholder="Phone / WhatsApp">
 <input id="rLocation" placeholder="Location">
 <button onclick="registerSchool()">📝 Submit Registration</button>
-<p>After registration, pay UGX <span class="priceText">100,000</span> to MTN 0771 218 437 (Kwemoi Levi).</p></div>
+<p>Pay UGX <span class="priceText">50,000</span> to MTN 0771 218 437 (Kwemoi Levi).</p></div>
 
 <div class="card" id="adminCard" style="display:none"><h2>👑 Super Admin</h2>
 <input id="adminPass" type="password" placeholder="Admin Password">
-<button class="dark" onclick="openAdmin()">🔓 Open Command Dashboard</button></div>
+<button class="dark" onclick="openAdmin()">🔓 Command Dashboard</button></div>
 <div id="secret" onclick="secretTap()">© SmashSoma</div>
 </div>
 
 <div id="adminApp" style="display:none">
 <div class="card"><h2>👑 Command Dashboard</h2>
-<div class="stats">
-<div class="stat"><b id="statSchools">0</b><br>Schools</div>
-<div class="stat"><b id="statPending">0</b><br>Waiting</div>
-<div class="stat"><b id="statPayPending">0</b><br>Payments Pending</div>
-</div><p><b id="statMoney"></b></p>
-<button onclick="loadAdmin()">🔄 Refresh</button>
-<button class="red" onclick="location.reload()">Close Admin</button></div>
-
-<div class="card"><h2>💵 Edit Subscription Amount</h2>
-<p>Current: <b>UGX <span class="priceText">100,000</span> / 12 Months</b></p>
-<input id="newPrice" type="number" placeholder="Enter new amount e.g. 150000">
-<button class="gold" onclick="savePrice()">💾 Save New Amount</button></div>
-
-<div class="card"><h2>💰 Subscription Payment Approvals</h2>
-<select id="filterPay" onchange="loadAdmin()">
-<option value="pending">⏳ Pending Payments</option>
-<option value="approved">✅ Approved Payments</option>
-<option value="cancelled">❌ Cancelled Payments</option>
-<option value="">All Payments</option>
-</select><div id="subPayments"></div></div>
-
+<div class="stats"><div class="stat"><b id="statSchools">0</b><br>Schools</div><div class="stat"><b id="statPending">0</b><br>Waiting</div><div class="stat"><b id="statPayPending">0</b><br>Payments</div></div>
+<p><b id="statMoney"></b></p><button onclick="loadAdmin()">🔄 Refresh</button><button class="red" onclick="location.reload()">Close</button></div>
+<div class="card"><h2>💵 Edit Subscription Amount</h2><p>Current: <b>UGX <span class="priceText"></span></b></p>
+<input id="newPrice" type="number"><button class="gold" onclick="savePrice()">💾 Save</button></div>
+<div class="card"><h2>💰 Payment Approvals</h2>
+<select id="filterPay" onchange="loadAdmin()"><option value="pending">⏳ Pending</option><option value="approved">✅ Approved</option><option value="cancelled">❌ Cancelled</option><option value="">All</option></select>
+<div id="subPayments"></div></div>
 <div class="card"><h2>🏫 School Registration Details</h2>
-<input id="searchSchool" placeholder="🔍 Search school, code, owner, phone" oninput="loadAdmin()">
-<select id="filterSchool" onchange="loadAdmin()">
-<option value="">All Schools</option>
-<option value="pending">⏳ Waiting Approval</option>
-<option value="approved">✅ Approved / Active</option>
-<option value="cancelled">❌ Cancelled</option>
-</select><div id="schools"></div></div>
+<input id="searchSchool" placeholder="🔍 Search" oninput="loadAdmin()">
+<select id="filterSchool" onchange="loadAdmin()"><option value="">All Schools</option><option value="pending">⏳ Waiting</option><option value="approved">✅ Approved</option><option value="cancelled">❌ Cancelled</option></select>
+<div id="schools"></div></div>
 </div>
 
+<!-- OWNER DASHBOARD -->
 <div id="app" style="display:none">
-<div class="card"><h2 id="schoolTitle"></h2><p id="expiryInfo"></p>
-<button class="gold" onclick="renewPay()">💰 Pay / Renew - UGX <span class="priceText">100,000</span></button>
-<button class="red" onclick="logout()">Logout</button></div>
-<div class="card" id="renewCard" style="display:none"><h2>💰 Renew Subscription</h2>
-<div class="paybox"><b>Pay UGX <span class="priceText">100,000</span></b><br>📱 MTN: <b>0771 218 437</b><br>Name: <b>Kwemoi Levi</b>
-<button class="gold" onclick="copyNumber()">📋 Copy Number</button></div>
+<div class="card">
+<h2 id="schoolTitle"></h2>
+<div class="details" id="ownerDetails"></div>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><b id="myStudents">0</b><br>👨‍🎓 Students</div>
+<div class="stat"><b id="myFees">0</b><br>💰 Fees UGX</div>
+<div class="stat"><b id="myPresent">0</b><br>✅ Present Today</div>
+</div>
+<p id="expiryInfo"></p>
+<div class="menu">
+<button onclick="showTab('tabStudents')">👨‍🎓 Students</button>
+<button onclick="showTab('tabFees')">💰 Fees</button>
+<button onclick="showTab('tabAttend')">✅ Attendance</button>
+<button class="dark" onclick="showTab('tabSettings')">⚙️ Settings</button>
+</div>
+<button class="gold" onclick="renewCard.style.display='block'">💰 Pay / Renew UGX <span class="priceText"></span></button>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+
+<div class="card" id="renewCard" style="display:none"><h2>💰 Renew</h2>
+<div class="paybox">MTN <b>0771 218 437</b> Kwemoi Levi<button class="gold" onclick="copyNumber()">📋 Copy</button></div>
 <input id="renAmount" type="number">
 <select id="renMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option><option>Cash</option></select>
-<input id="renTxn" placeholder="Transaction ID">
-<input id="renPhone" placeholder="Phone Used to Pay">
-<button class="gold" onclick="submitRenew()">✅ Submit Payment for Approval</button></div>
+<input id="renTxn" placeholder="Transaction ID"><input id="renPhone" placeholder="Phone Used">
+<button class="gold" onclick="submitRenew()">✅ Submit</button></div>
 
-<div class="card"><h2>🔐 Change Password</h2>
-<input id="oldPass" type="password" placeholder="Old Password">
-<input id="newPass" type="password" placeholder="New Password">
-<input id="confirmPass" type="password" placeholder="Confirm New Password">
-<button onclick="changePassword()">Change Password</button></div>
-
-<div class="card"><h2>👨‍🎓 Add Student</h2>
-<input id="stName" placeholder="Student Full Name">
-<input id="stClass" placeholder="Class e.g. P5">
+<div class="card tab" id="tabStudents"><h2>👨‍🎓 My Students</h2>
+<input id="stName" placeholder="Student Full Name"><input id="stClass" placeholder="Class e.g. P5">
 <select id="stGender"><option>Female</option><option>Male</option></select>
 <input id="stPhone" placeholder="Parent Phone">
-<button onclick="addStudent()">➕ Add Student</button>
-<div id="students"></div></div>
+<button onclick="addStudent()">➕ Add Student</button><div id="students"></div></div>
 
-<div class="card"><h2>💰 Record Fees Payment</h2>
-<select id="payStudent"></select>
-<input id="feesAmount" type="number" placeholder="Amount UGX">
+<div class="card tab" id="tabFees" style="display:none"><h2>💰 My Fees</h2>
+<select id="payStudent"></select><input id="feesAmount" type="number" placeholder="Amount UGX">
 <input id="payTerm" placeholder="Term e.g. Term 1">
 <button onclick="addPayment()">💰 Save Payment</button>
 <h3 id="totalFees"></h3><div id="payments"></div></div>
 
-<div class="card"><h2>✅ Attendance Today</h2><div id="attendance"></div></div>
+<div class="card tab" id="tabAttend" style="display:none"><h2>✅ Attendance Today</h2><div id="attendance"></div></div>
+
+<div class="card tab" id="tabSettings" style="display:none"><h2>⚙️ My Settings</h2>
+<h3>✏️ Edit My Details</h3>
+<input id="eOwner" placeholder="Owner Name"><input id="ePhone" placeholder="Phone"><input id="eLocation" placeholder="Location">
+<button onclick="saveMyDetails()">💾 Save My Details</button>
+<h3>🔐 Change Password</h3>
+<input id="oldPass" type="password" placeholder="Old Password">
+<input id="newPass" type="password" placeholder="New Password">
+<input id="confirmPass" type="password" placeholder="Confirm">
+<button onclick="changePassword()">Change Password</button></div>
 </div>
 
 <script>
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
-const ADMIN="smash2026";
-let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
-let PRICE=100000,taps=0;
-async function loadPrice(){
-const {data}=await db.from("settings").select("*").eq("id",1).single();
-if(data)PRICE=data.subscription_amount;
-document.querySelectorAll(".priceText").forEach(e=>e.textContent=PRICE.toLocaleString());
-payAmount.value=PRICE;renAmount.value=PRICE;newPrice.value=PRICE;
-}
-async function savePrice(){
-if(!newPrice.value||+newPrice.value<1000)return alert("Enter valid amount");
-const {error}=await db.from("settings").upsert({id:1,subscription_amount:+newPrice.value});
-if(error)return alert(error.message);
-await loadPrice();
-alert("✅ Subscription amount changed to UGX "+PRICE.toLocaleString());
-}
-function copyNumber(){navigator.clipboard.writeText("0771218437");alert("✅ Copied: 0771218437");}
-function secretTap(){taps++;if(taps>=3){adminCard.style.display="block";adminCard.scrollIntoView({behavior:"smooth"});taps=0;}}
+let school=JSON.parse(localStorage.getItem("smashSchool")||"null"),PRICE=50000,taps=0;
+async function loadPrice(){const {data}=await db.from("settings").select("*").eq("id",1).single();if(data)PRICE=data.subscription_amount;document.querySelectorAll(".priceText").forEach(e=>e.textContent=PRICE.toLocaleString());payAmount.value=PRICE;renAmount.value=PRICE;newPrice.value=PRICE;}
+async function savePrice(){const {error}=await db.from("settings").upsert({id:1,subscription_amount:+newPrice.value});if(error)return alert(error.message);await loadPrice();alert("✅ UGX "+PRICE.toLocaleString());}
+function copyNumber(){navigator.clipboard.writeText("0771218437");alert("✅ Copied");}
+function secretTap(){if(++taps>=3){adminCard.style.display="block";taps=0;}}
 function fmt(d){return d?new Date(d).toLocaleString():"-";}
-function isExpired(s){return s.expires_at && new Date(s.expires_at)<new Date();}
-function showPay(){payCard.style.display="block";payCard.scrollIntoView({behavior:"smooth"});}
-function renewPay(){renewCard.style.display="block";}
-function toggleDetails(id){let el=document.getElementById("det-"+id);el.style.display=el.style.display=="none"?"block":"none";}
+function expired(s){return s.expires_at&&new Date(s.expires_at)<new Date();}
+function showPay(){payCard.style.display="block";}
+function toggleDetails(id){let e=document.getElementById("det-"+id);e.style.display=e.style.display=="none"?"block":"none";}
+function showTab(id){document.querySelectorAll(".tab").forEach(e=>e.style.display="none");document.getElementById(id).style.display="block";}
 
 async function registerSchool(){
-if(!rName.value||!rCode.value||!rPass.value||!rPhone.value)return alert("Fill required fields");
 const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,status:"pending"});
 if(error)return alert(error.message);
-alert("✅ Registered! Pay UGX "+PRICE.toLocaleString()+" to MTN 0771218437 Kwemoi Levi.");
-payCode.value=rCode.value.trim().toUpperCase();showPay();
+alert("✅ Registered! Pay UGX "+PRICE.toLocaleString());payCode.value=rCode.value.toUpperCase();showPay();
 }
 async function submitSubPayment(){
-const codeVal=payCode.value.trim().toUpperCase();
-const {data:s}=await db.from("schools").select("*").eq("code",codeVal).single();
-if(!s)return alert("School code not found");
-const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:codeVal,amount:+payAmount.value,method:payMethod.value,transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});
-alert(error?error.message:"✅ Payment submitted for approval.");
+const c=payCode.value.trim().toUpperCase();
+const {data:s}=await db.from("schools").select("*").eq("code",c).single();
+if(!s)return alert("Code not found");
+const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:c,amount:+payAmount.value,method:payMethod.value,transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});
+alert(error?error.message:"✅ Submitted");
 }
-async function submitRenew(){
-const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});
-alert(error?error.message:"✅ Renewal submitted");
-}
-function openAdmin(){if(adminPass.value!==ADMIN)return alert("Wrong admin password");home.style.display="none";adminApp.style.display="block";loadPrice();loadAdmin();}
+async function submitRenew(){const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});alert(error?error.message:"✅ Submitted");}
+
+function openAdmin(){if(adminPass.value!=="smash2026")return alert("Wrong");home.style.display="none";adminApp.style.display="block";loadAdmin();}
 async function loadAdmin(){
-const all=await db.from("schools").select("*").order("created_at",{ascending:false});
-let list=all.data||[];
+const all=await db.from("schools").select("*").order("created_at",{ascending:false});let list=all.data||[];
 if(filterSchool.value)list=list.filter(x=>x.status==filterSchool.value);
-let q=(searchSchool.value||"").toLowerCase();
-if(q)list=list.filter(x=>(x.name+" "+x.code+" "+x.owner_name+" "+x.phone+" "+x.location).toLowerCase().includes(q));
+let q=searchSchool.value.toLowerCase();if(q)list=list.filter(x=>(x.name+x.code+x.owner_name+x.phone).toLowerCase().includes(q));
 let pq=db.from("subscription_payments").select("*,schools(name)").order("created_at",{ascending:false});
 if(filterPay.value)pq=pq.eq("status",filterPay.value);
-const p=await pq;const allPay=await db.from("subscription_payments").select("*");
+const p=await pq,ap=await db.from("subscription_payments").select("*");
 statSchools.textContent=(all.data||[]).length;
 statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;
-statPayPending.textContent=(allPay.data||[]).filter(x=>x.status=="pending").length;
-statMoney.textContent="✅ Approved Money: UGX "+(allPay.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
-subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> (${x.school_code})<br>💰 UGX ${x.amount.toLocaleString()} - ${x.method||""}<br>🧾 ${x.transaction_id||""} 📞 ${x.phone||""}<br>Status: <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅ Approve + 12 Months</button><button class="small orange" onclick="cancelPay('${x.id}')">❌ Cancel</button><button class="small red" onclick="delPay('${x.id}')">🗑 Delete</button></div>`).join("")||"No payments";
-schools.innerHTML=list.map(x=>`<div class="item"><b>${x.name}</b> - ${x.code}<br>👤 ${x.owner_name||""} 📞 ${x.phone||""}<br>Status: <b>${x.status}${isExpired(x)?" - EXPIRED":""}</b><br>
-<button class="small dark" onclick="toggleDetails('${x.id}')">👁 View Details</button>
-<div id="det-${x.id}" class="details" style="display:none">
-🏫 School: ${x.name}<br>🔑 Code: ${x.code}<br>👤 Owner: ${x.owner_name||"-"}<br>📞 Phone: ${x.phone||"-"}<br>📍 Location: ${x.location||"-"}<br>🔐 Password: ${x.password||"-"}<br>📌 Status: ${x.status}<br>📝 Registered: ${fmt(x.created_at)}<br>✅ Approved: ${fmt(x.approved_at)}<br>⏰ Expires: ${fmt(x.expires_at)}<br>
-<a href="https://wa.me/${(x.phone||"").replace(/\D/g,"")}" target="_blank">💬 WhatsApp</a> | <a href="tel:${x.phone||""}">📞 Call</a></div><br>
-<button class="small" onclick="approveSchool('${x.id}')">✅ Approve / Renew</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌ Cancel</button><button class="small dark" onclick="resetPass('${x.id}')">🔐 Reset Password</button><button class="small red" onclick="delSchool('${x.id}')">🗑 Delete</button></div>`).join("")||"No schools";
+statPayPending.textContent=(ap.data||[]).filter(x=>x.status=="pending").length;
+statMoney.textContent="Approved: UGX "+(ap.data||[]).filter(x=>x.status=="approved").reduce((a,x)=>a+x.amount,0).toLocaleString();
+subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> UGX ${x.amount.toLocaleString()}<br>${x.transaction_id||""} ${x.phone||""} <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅ Approve</button><button class="small orange" onclick="cancelPay('${x.id}')">❌</button><button class="small red" onclick="delPay('${x.id}')">🗑</button></div>`).join("")||"None";
+schools.innerHTML=list.map(x=>`<div class="item"><b>${x.name}</b> ${x.code}<br>${x.owner_name||""} ${x.phone||""} <b>${x.status}</b><br><button class="small dark" onclick="toggleDetails('${x.id}')">👁 Details</button><div id="det-${x.id}" class="details" style="display:none">Owner: ${x.owner_name||"-"}<br>Phone: ${x.phone||"-"}<br>Location: ${x.location||"-"}<br>Password: ${x.password}<br>Registered: ${fmt(x.created_at)}<br>Expires: ${fmt(x.expires_at)}</div><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve/Renew</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌ Cancel</button><button class="small dark" onclick="resetPass('${x.id}')">🔐 Reset</button><button class="small red" onclick="delSchool('${x.id}')">🗑</button></div>`).join("")||"None";
 }
-async function approvePay(id,sid){await db.from("subscription_payments").update({status:"approved"}).eq("id",id);await approveSchool(sid);}
-async function cancelPay(id){if(confirm("Cancel?")){await db.from("subscription_payments").update({status:"cancelled"}).eq("id",id);loadAdmin();}}
+async function approvePay(id,sid){await db.from("subscription_payments").update({status:"approved"}).eq("id",id);approveSchool(sid);}
+async function cancelPay(id){await db.from("subscription_payments").update({status:"cancelled"}).eq("id",id);loadAdmin();}
 async function delPay(id){if(confirm("Delete?")){await db.from("subscription_payments").delete().eq("id",id);loadAdmin();}}
-async function approveSchool(id){
-let exp=new Date();exp.setMonth(exp.getMonth()+12);
-const {error}=await db.from("schools").update({status:"approved",approved_at:new Date().toISOString(),expires_at:exp.toISOString()}).eq("id",id);
-if(error)return alert(error.message);
-alert("✅ Activated. Expires: "+exp.toDateString());loadAdmin();
-}
-async function cancelSchool(id){if(confirm("Cancel subscription?")){await db.from("schools").update({status:"cancelled"}).eq("id",id);loadAdmin();}}
-async function resetPass(id){let p=prompt("New password:");if(!p)return;const {error}=await db.from("schools").update({password:p}).eq("id",id);alert(error?error.message:"✅ Reset to: "+p);}
-async function delSchool(id){if(confirm("Delete school?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
+async function approveSchool(id){let e=new Date();e.setMonth(e.getMonth()+12);await db.from("schools").update({status:"approved",approved_at:new Date().toISOString(),expires_at:e.toISOString()}).eq("id",id);alert("✅ Expires "+e.toDateString());loadAdmin();}
+async function cancelSchool(id){await db.from("schools").update({status:"cancelled"}).eq("id",id);loadAdmin();}
+async function resetPass(id){let p=prompt("New password");if(p){await db.from("schools").update({password:p}).eq("id",id);alert("✅ "+p);}}
+async function delSchool(id){if(confirm("Delete?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
+
 async function login(){
 const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();
-if(!data)return alert("Wrong code or password");
-if(data.status!="approved")return alert("⏳ Pay UGX "+PRICE.toLocaleString()+" to MTN 0771218437 Kwemoi Levi.");
-if(isExpired(data))return alert("⏰ Expired. Pay to renew.");
+if(!data)return alert("Wrong code/password");
+if(data.status!="approved")return alert("⏳ Pay UGX "+PRICE.toLocaleString()+" to activate");
+if(expired(data))return alert("⏰ Expired, renew");
 school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();
 }
+function logout(){localStorage.removeItem("smashSchool");location.reload();}
+async function showApp(){
+if(!school)return;
+const {data}=await db.from("schools").select("*").eq("id",school.id).single();
+if(!data||data.status!="approved"||expired(data)){logout();return;}
+school=data;localStorage.setItem("smashSchool",JSON.stringify(school));
+home.style.display="none";app.style.display="block";
+schoolTitle.textContent="🏫 "+school.name;
+ownerDetails.innerHTML=`👤 <b>Owner:</b> ${school.owner_name||"-"}<br>🔑 <b>Code:</b> ${school.code}<br>📞 <b>Phone:</b> ${school.phone||"-"}<br>📍 <b>Location:</b> ${school.location||"-"}`;
+expiryInfo.textContent="⏰ Expires: "+fmt(school.expires_at);
+eOwner.value=school.owner_name||"";ePhone.value=school.phone||"";eLocation.value=school.location||"";
+loadStudents();loadPayments();loadMyStats();
+}
+async function loadMyStats(){
+const st=await db.from("students").select("id").eq("school_id",school.id);
+const py=await db.from("payments").select("amount").eq("school_id",school.id);
+const today=new Date().toISOString().slice(0,10);
+const at=await db.from("attendance").select("id").eq("school_id",school.id).eq("date",today).eq("status","present");
+myStudents.textContent=(st.data||[]).length;
+myFees.textContent=(py.data||[]).reduce((a,x)=>a+x.amount,0).toLocaleString();
+myPresent.textContent=(at.data||[]).length;
+}
+async function saveMyDetails(){
+const {error}=await db.from("schools").update({owner_name:eOwner.value,phone:ePhone.value,location:eLocation.value}).eq("id",school.id);
+if(error)return alert(error.message);alert("✅ Saved");showApp();
+}
 async function changePassword(){
-if(oldPass.value!==school.password)return alert("Old password wrong");
-if(newPass.value!==confirmPass.value)return alert("Passwords do not match");
-const {error}=await db.from("schools").update({password:newPass.value}).eq("id",school.id);
-if(error)return alert(error.message);
+if(oldPass.value!==school.password)return alert("Old wrong");
+if(newPass.value!==confirmPass.value)return alert("Mismatch");
+await db.from("schools").update({password:newPass.value}).eq("id",school.id);
 school.password=newPass.value;localStorage.setItem("smashSchool",JSON.stringify(school));alert("✅ Changed");
 }
-function logout(){localStorage.removeItem("smashSchool");location.reload();}
-function showApp(){
-if(!school)return;
-if(school.status!="approved"||isExpired(school)){logout();return;}
-home.style.display="none";app.style.display="block";
-schoolTitle.textContent="🏫 "+school.name+" ("+school.code+")";
-expiryInfo.textContent="⏰ Expires: "+fmt(school.expires_at);
-loadStudents();loadPayments();
-}
-async function addStudent(){const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:stClass.value,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();}
+async function addStudent(){const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:stClass.value,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();loadMyStats();}
 async function loadStudents(){
-const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");const list=data||[];
-students.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b> - ${s.class_name} <button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"No students";
-payStudent.innerHTML=list.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
-attendance.innerHTML=list.map(s=>`<div class="item"><b>${s.full_name}</b><br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
+const {data}=await db.from("students").select("*").eq("school_id",school.id).order("class_name");let l=data||[];
+students.innerHTML=l.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name} ${s.parent_phone||""}<button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"No students";
+payStudent.innerHTML=l.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
+attendance.innerHTML=l.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
 }
-async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();}}
-async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Saved");loadPayments();}
+async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();loadMyStats();}}
+async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Saved");loadPayments();loadMyStats();}
 async function loadPayments(){
 const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});
-totalFees.textContent="Total Collected: UGX "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();
-payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> UGX ${p.amount.toLocaleString()} - ${p.term||""}</div>`).join("");
+totalFees.textContent="Total: UGX "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();
+payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> UGX ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");
 }
-async function mark(sid,status){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status},{onConflict:"student_id,date"});alert(error?error.message:"✅ "+status);}
+async function mark(sid,s){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status:s},{onConflict:"student_id,date"});alert(error?error.message:"✅ "+s);loadMyStats();}
 loadPrice();showApp();
 </script></body></html>
