@@ -6,226 +6,255 @@ body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}.card{background
 h1,h2{color:#0f766e}h1{text-align:center}input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
 button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}
 .item{border-bottom:1px solid #eee;padding:12px 0}.small{width:auto;padding:8px 12px;margin:4px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:90px;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:80px;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
 .paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center}.details{background:#f8fafc;padding:12px;border-radius:10px;line-height:1.7}
-.menu{display:flex;gap:6px;flex-wrap:wrap}.menu button{flex:1;min-width:100px}#secret{text-align:center;color:#94a3b8;padding:25px}
+.menu{display:flex;gap:6px;flex-wrap:wrap}.menu button{flex:1;min-width:95px}#secret{text-align:center;color:#94a3b8;padding:25px}
+.badge{background:#0f766e;color:#fff;padding:4px 10px;border-radius:20px}
 </style></head><body>
 <h1>🎓 SmashSoma</h1><p style="text-align:center">Smash Paperwork. Manage Your School Easily. 🌍</p>
 
 <div id="home">
-<div class="card"><h2>🌍 Choose Your Country</h2>
-<select id="countrySel" onchange="setCountry()"></select>
-<p style="text-align:center;font-size:18px">Subscription: <b><span class="curText">UGX</span> <span class="priceText">50,000</span> / 12 Months</b></p></div>
+<div class="card"><h2>🌍 Country</h2><select id="countrySel" onchange="setCountry()"></select>
+<p style="text-align:center">Subscription: <b><span class="curText">UGX</span> <span class="priceText">50,000</span> / 12 Months</b></p></div>
 
-<div class="card"><h2>🏫 School Owner Login</h2>
-<input id="code" placeholder="School Code"><input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login to My Dashboard</button>
+<div class="card"><h2>👑 Owner Login</h2>
+<input id="code" placeholder="School Code"><input id="pass" type="password" placeholder="Owner Password">
+<button onclick="login()">Login as Owner</button>
 <button class="gold" onclick="payCard.style.display='block'">💰 Pay Subscription</button></div>
 
-<div class="card" id="payCard" style="display:none"><h2>💰 Pay Subscription</h2>
-<div class="paybox"><b>Pay <span class="curText">UGX</span> <span class="priceText"></span></b><br>
-🇺🇬 Uganda MTN: <b>+256 771 218 437</b><br>Kwemoi Levi<br>
-🌍 Other countries: WhatsApp us for your country payment method<br>
-<button class="gold" onclick="copyNumber()">📋 Copy +256771218437</button>
-<a href="https://wa.me/256771218437" target="_blank"><button>💬 WhatsApp SmashSoma</button></a></div>
+<div class="card"><h2>👥 Staff Login</h2>
+<input id="sCode" placeholder="School Code">
+<input id="sUser" placeholder="Staff Username e.g. bursar1">
+<input id="sPass" type="password" placeholder="Staff Password">
+<button class="dark" onclick="staffLogin()">Login as Staff</button></div>
+
+<div class="card" id="payCard" style="display:none"><h2>💰 Pay</h2>
+<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>MTN +256 771 218 437 Kwemoi Levi<br>
+<a href="https://wa.me/256771218437" target="_blank"><button>💬 WhatsApp</button></a></div>
 <input id="payCode" placeholder="School Code"><input id="payAmount" type="number">
-<select id="payMethod"><option>Mobile Money</option><option>Bank Transfer</option><option>Card</option><option>Cash</option><option>Other</option></select>
-<input id="payTxn" placeholder="Transaction ID"><input id="payPhone" placeholder="Phone Used e.g. +254...">
+<select id="payMethod"><option>Mobile Money</option><option>Bank</option><option>Card</option><option>Cash</option></select>
+<input id="payTxn" placeholder="Transaction ID"><input id="payPhone" placeholder="Phone Used">
 <button class="gold" onclick="submitSubPayment()">✅ Submit Payment</button></div>
 
-<div class="card"><h2>📝 Register Your School</h2>
-<input id="rOwner" placeholder="Owner / Headteacher Name"><input id="rName" placeholder="School Name">
-<input id="rCode" placeholder="Choose School Code"><input id="rPass" placeholder="Choose Password">
-<input id="rPhone" placeholder="Phone / WhatsApp with country code">
-<input id="rLocation" placeholder="Town / Location">
-<button onclick="registerSchool()">📝 Submit Registration</button></div>
+<div class="card"><h2>📝 Register School</h2>
+<input id="rOwner" placeholder="Owner Name"><input id="rName" placeholder="School Name">
+<input id="rCode" placeholder="Choose School Code"><input id="rPass" placeholder="Owner Password">
+<input id="rPhone" placeholder="Phone / WhatsApp"><input id="rLocation" placeholder="Location">
+<button onclick="registerSchool()">📝 Register</button></div>
 
 <div class="card" id="adminCard" style="display:none"><h2>👑 Super Admin</h2>
-<input id="adminPass" type="password" placeholder="Admin Password">
-<button class="dark" onclick="openAdmin()">🔓 Command Dashboard</button></div>
+<input id="adminPass" type="password"><button class="dark" onclick="openAdmin()">Command Dashboard</button></div>
 <div id="secret" onclick="secretTap()">© SmashSoma</div></div>
 
 <div id="adminApp" style="display:none">
-<div class="card"><h2>👑 Command Dashboard 🌍</h2>
-<div class="stats"><div class="stat"><b id="statSchools">0</b><br>Schools</div><div class="stat"><b id="statPending">0</b><br>Waiting</div><div class="stat"><b id="statPayPending">0</b><br>Payments</div></div>
+<div class="card"><h2>👑 Command 🌍</h2><div class="stats"><div class="stat"><b id="statSchools">0</b><br>Schools</div><div class="stat"><b id="statPending">0</b><br>Waiting</div><div class="stat"><b id="statPayPending">0</b><br>Payments</div></div>
 <p id="statMoney"></p><button onclick="loadAdmin()">🔄 Refresh</button><button class="red" onclick="location.reload()">Close</button></div>
-
-<div class="card"><h2>💵 Edit Price By Country</h2>
-<select id="priceCountry" onchange="showAdminPrice()"></select>
-<input id="newPrice" type="number" placeholder="Amount in that currency">
-<button class="gold" onclick="savePrice()">💾 Save Price For This Country</button>
-<p id="allPrices"></p></div>
-
-<div class="card"><h2>💰 Payment Approvals</h2>
-<select id="filterPay" onchange="loadAdmin()"><option value="pending">⏳ Pending</option><option value="approved">✅ Approved</option><option value="cancelled">❌ Cancelled</option><option value="">All</option></select>
-<div id="subPayments"></div></div>
-
-<div class="card"><h2>🏫 Schools All Countries</h2>
-<input id="searchSchool" placeholder="🔍 Search school/country/code" oninput="loadAdmin()">
-<select id="filterSchool" onchange="loadAdmin()"><option value="">All</option><option value="pending">⏳ Waiting</option><option value="approved">✅ Approved</option><option value="cancelled">❌ Cancelled</option></select>
-<div id="schools"></div></div></div>
+<div class="card"><h2>💵 Price By Country</h2><select id="priceCountry" onchange="showAdminPrice()"></select>
+<input id="newPrice" type="number"><button class="gold" onclick="savePrice()">💾 Save</button><p id="allPrices"></p></div>
+<div class="card"><h2>💰 Payments</h2><select id="filterPay" onchange="loadAdmin()"><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option><option value="">All</option></select><div id="subPayments"></div></div>
+<div class="card"><h2>🏫 Schools</h2><input id="searchSchool" placeholder="Search" oninput="loadAdmin()">
+<select id="filterSchool" onchange="loadAdmin()"><option value="">All</option><option value="pending">Waiting</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select><div id="schools"></div></div></div>
 
 <div id="app" style="display:none">
-<div class="card"><h2 id="schoolTitle"></h2><div class="details" id="ownerDetails"></div>
-<div class="stats"><div class="stat"><b id="myStudents">0</b><br>Students</div><div class="stat"><b id="myFees">0</b><br>Fees</div><div class="stat"><b id="myPresent">0</b><br>Present</div></div>
+<div class="card"><h2 id="schoolTitle"></h2>
+<p><span class="badge" id="myRole"></span> <b id="myName"></b></p>
+<div class="details" id="ownerDetails"></div>
+<div class="stats"><div class="stat"><b id="myStudents">0</b><br>Students</div><div class="stat"><b id="myStaff">0</b><br>Staff</div><div class="stat"><b id="myFees">0</b><br>Fees</div><div class="stat"><b id="myPresent">0</b><br>Present</div></div>
 <p id="expiryInfo"></p>
-<div class="menu"><button onclick="showTab('tabStudents')">👨‍🎓 Students</button><button onclick="showTab('tabFees')">💰 Fees</button><button onclick="showTab('tabAttend')">✅ Attendance</button><button class="dark" onclick="showTab('tabSettings')">⚙️ Settings</button></div>
-<button class="gold" onclick="renewCard.style.display='block'">💰 Pay / Renew</button>
+<div class="menu">
+<button id="btnStudents" onclick="showTab('tabStudents')">👨‍🎓 Students</button>
+<button id="btnFees" onclick="showTab('tabFees')">💰 Fees</button>
+<button id="btnAttend" onclick="showTab('tabAttend')">✅ Attendance</button>
+<button id="btnStaff" onclick="showTab('tabStaff')">👥 Staff</button>
+<button id="btnSettings" class="dark" onclick="showTab('tabSettings')">⚙️ Settings</button></div>
+<button id="btnRenew" class="gold" onclick="renewCard.style.display='block'">💰 Pay / Renew</button>
 <button class="red" onclick="logout()">Logout</button></div>
 
 <div class="card" id="renewCard" style="display:none"><h2>💰 Renew</h2>
-<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>MTN +256 771 218 437 Kwemoi Levi<br>Other countries WhatsApp us
-<a href="https://wa.me/256771218437" target="_blank"><button>💬 WhatsApp</button></a></div>
-<input id="renAmount" type="number"><select id="renMethod"><option>Mobile Money</option><option>Bank</option><option>Card</option><option>Cash</option></select>
-<input id="renTxn" placeholder="Transaction ID"><input id="renPhone" placeholder="Phone Used">
-<button class="gold" onclick="submitRenew()">✅ Submit</button></div>
+<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>+256 771 218 437 Kwemoi Levi</div>
+<input id="renAmount" type="number"><select id="renMethod"><option>Mobile Money</option><option>Bank</option><option>Card</option></select>
+<input id="renTxn" placeholder="Transaction ID"><input id="renPhone" placeholder="Phone">
+<button class="gold" onclick="submitRenew()">Submit</button></div>
 
-<div class="card tab" id="tabStudents"><h2>👨‍🎓 My Students</h2>
-<input id="stName" placeholder="Full Name"><input id="stClass" placeholder="Class">
+<div class="card tab" id="tabStudents"><h2>👨‍🎓 Students</h2>
+<div id="addStudentBox"><input id="stName" placeholder="Full Name"><input id="stClass" placeholder="Class e.g. P6">
 <select id="stGender"><option>Female</option><option>Male</option></select><input id="stPhone" placeholder="Parent Phone">
-<button onclick="addStudent()">➕ Add</button><div id="students"></div></div>
+<button onclick="addStudent()">➕ Add Student</button></div>
+<input id="searchStudent" placeholder="🔍 Search student/class" oninput="loadStudents()">
+<div id="students"></div></div>
 
-<div class="card tab" id="tabFees" style="display:none"><h2>💰 My Fees (<span class="curText"></span>)</h2>
-<select id="payStudent"></select><input id="feesAmount" type="number" placeholder="Amount"><input id="payTerm" placeholder="Term">
-<button onclick="addPayment()">Save Payment</button><h3 id="totalFees"></h3><div id="payments"></div></div>
+<div class="card tab" id="tabFees" style="display:none"><h2>💰 Fees (<span class="curText"></span>)</h2>
+<div id="addFeesBox"><select id="payStudent"></select><input id="feesAmount" type="number" placeholder="Amount"><input id="payTerm" placeholder="Term">
+<button onclick="addPayment()">Save Payment</button></div>
+<h3 id="totalFees"></h3><div id="payments"></div></div>
 
-<div class="card tab" id="tabAttend" style="display:none"><h2>✅ Attendance</h2><div id="attendance"></div></div>
+<div class="card tab" id="tabAttend" style="display:none"><h2>✅ Attendance Today</h2><div id="attendance"></div></div>
 
-<div class="card tab" id="tabSettings" style="display:none"><h2>⚙️ Settings</h2>
-<input id="eOwner"><input id="ePhone"><input id="eLocation"><button onclick="saveMyDetails()">💾 Save Details</button>
+<div class="card tab" id="tabStaff" style="display:none"><h2>👥 School Staff & Roles</h2>
+<div id="addStaffBox">
+<input id="staffName" placeholder="Staff Full Name">
+<input id="staffUser" placeholder="Username e.g. head1 / bursar1 / p6teacher">
+<input id="staffPass" placeholder="Password for this staff">
+<select id="staffRole">
+<option>Headteacher / Principal</option><option>Deputy Headteacher</option><option>Bursar</option>
+<option>Class Teacher</option><option>Teacher</option><option>Secretary</option>
+<option>Librarian</option><option>Nurse / Matron</option><option>Cook</option>
+<option>Driver</option><option>Security Guard</option><option>Cleaner</option><option>Other Staff</option>
+</select>
+<input id="staffClass" placeholder="Class if Class Teacher e.g. P6">
+<input id="staffPhone" placeholder="Staff Phone">
+<button onclick="addStaff()">➕ Create Staff Account</button></div>
+<div id="staffList"></div></div>
+
+<div class="card tab" id="tabSettings" style="display:none"><h2>⚙️ School Details</h2>
+<input id="eOwner" placeholder="Owner"><input id="eName" placeholder="School Name">
+<input id="ePhone" placeholder="Phone"><input id="eLocation" placeholder="Location">
+<button onclick="saveMyDetails()">💾 Save School Details</button>
+<h3>🔐 Change My Password</h3>
 <input id="oldPass" type="password" placeholder="Old Password"><input id="newPass" type="password" placeholder="New Password"><input id="confirmPass" type="password" placeholder="Confirm">
 <button onclick="changePassword()">Change Password</button></div></div>
 
 <script>
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
-const COUNTRIES=[
-["Uganda","UGX",50000],["Kenya","KES",1800],["Tanzania","TZS",35000],["Rwanda","RWF",18000],["Burundi","BIF",40000],
-["South Sudan","SSP",60000],["Ethiopia","ETB",1800],["Nigeria","NGN",20000],["Ghana","GHS",200],["Zambia","ZMW",350],
-["Malawi","MWK",25000],["Zimbabwe","USD",15],["South Africa","ZAR",270],["Cameroon","XAF",9000],["DR Congo","CDF",40000],
-["Somalia","USD",15],["Mozambique","MZN",950],["Botswana","BWP",200],["Namibia","NAD",270],["Angola","AOA",14000],
-["United States","USD",15],["United Kingdom","GBP",12],["Canada","CAD",20],["Australia","AUD",23],["India","INR",1250],
-["Pakistan","PKR",4200],["Bangladesh","BDT",1800],["Philippines","PHP",850],["Indonesia","IDR",240000],["Other Country","USD",15]
-];
-let school=JSON.parse(localStorage.getItem("smashSchool")||"null"),prices={},taps=0;
-let curCountry=localStorage.getItem("smashCountry")||"Uganda";
-function cInfo(name){return COUNTRIES.find(c=>c[0]==name)||COUNTRIES[0];}
-function priceFor(name){let c=cInfo(name);return prices[c[1]]||c[2];}
-function fillCountries(){
-countrySel.innerHTML=COUNTRIES.map(c=>`<option ${c[0]==curCountry?"selected":""}>${c[0]}</option>`).join("");
-priceCountry.innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[0]} (${c[1]})</option>`).join("");
+const COUNTRIES=[["Uganda","UGX",50000],["Kenya","KES",1800],["Tanzania","TZS",35000],["Rwanda","RWF",18000],["Burundi","BIF",40000],["South Sudan","SSP",60000],["Ethiopia","ETB",1800],["Nigeria","NGN",20000],["Ghana","GHS",200],["Zambia","ZMW",350],["Malawi","MWK",25000],["Zimbabwe","USD",15],["South Africa","ZAR",270],["Cameroon","XAF",9000],["DR Congo","CDF",40000],["Somalia","USD",15],["Mozambique","MZN",950],["Botswana","BWP",200],["Namibia","NAD",270],["Angola","AOA",14000],["United States","USD",15],["United Kingdom","GBP",12],["Canada","CAD",20],["Australia","AUD",23],["India","INR",1250],["Pakistan","PKR",4200],["Bangladesh","BDT",1800],["Philippines","PHP",850],["Indonesia","IDR",240000],["Other Country","USD",15]];
+let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
+let me=JSON.parse(localStorage.getItem("smashMe")||"null");
+let prices={},taps=0,curCountry=localStorage.getItem("smashCountry")||"Uganda";
+function cInfo(n){return COUNTRIES.find(c=>c[0]==n)||COUNTRIES[0];}
+function priceFor(n){let c=cInfo(n);return prices[c[1]]||c[2];}
+function can(action){
+if(!me)return false;let r=me.role;
+if(r=="Owner")return true;
+if(r.includes("Headteacher")||r.includes("Principal")||r.includes("Deputy"))return action!="renew";
+if(r=="Bursar")return ["students","fees"].includes(action);
+if(r=="Class Teacher"||r=="Teacher")return ["students","attendance"].includes(action);
+if(r=="Secretary")return ["students"].includes(action);
+return action=="view";
 }
-function setCountry(){
-curCountry=countrySel.value;localStorage.setItem("smashCountry",curCountry);
-let c=cInfo(curCountry),p=priceFor(curCountry);
-document.querySelectorAll(".curText").forEach(e=>e.textContent=c[1]);
-document.querySelectorAll(".priceText").forEach(e=>e.textContent=p.toLocaleString());
-payAmount.value=p;renAmount.value=p;
+function applyRole(){
+btnStudents.style.display=can("students")?"block":"none";
+btnFees.style.display=can("fees")?"block":"none";
+btnAttend.style.display=can("attendance")?"block":"none";
+btnStaff.style.display=(me.role=="Owner"||me.role.includes("Head"))?"block":"none";
+btnSettings.style.display=me.role=="Owner"?"block":"none";
+btnRenew.style.display=me.role=="Owner"?"block":"none";
+addStaffBox.style.display=me.role=="Owner"?"block":"none";
+addStudentBox.style.display=(can("students")&&me.role!="Bursar")?"block":"none";
+addFeesBox.style.display=can("fees")?"block":"none";
+myRole.textContent=me.role;myName.textContent=me.name+(me.class_name?" - "+me.class_name:"");
 }
-async function loadPrices(){
-const {data}=await db.from("settings").select("*").eq("id",1).single();
-if(data){prices=data.prices||{};if(data.subscription_amount)prices.UGX=data.subscription_amount;}
-fillCountries();
-if(school&&school.country)curCountry=school.country;
-countrySel.value=curCountry;setCountry();showAdminPrice();
-}
-function showAdminPrice(){
-let c=cInfo(priceCountry.value);newPrice.value=priceFor(priceCountry.value);
-allPrices.innerHTML=COUNTRIES.map(x=>`${x[0]}: <b>${x[1]} ${priceFor(x[0]).toLocaleString()}</b>`).join("<br>");
-}
-async function savePrice(){
-let c=cInfo(priceCountry.value);prices[c[1]]=+newPrice.value;
-let upd={id:1,prices:prices};if(c[1]=="UGX")upd.subscription_amount=+newPrice.value;
-const {error}=await db.from("settings").upsert(upd);
-if(error)return alert(error.message);
-setCountry();showAdminPrice();alert("✅ "+c[0]+" price: "+c[1]+" "+(+newPrice.value).toLocaleString());
-}
-function copyNumber(){navigator.clipboard.writeText("+256771218437");alert("✅ Copied");}
+function fillCountries(){countrySel.innerHTML=COUNTRIES.map(c=>`<option ${c[0]==curCountry?"selected":""}>${c[0]}</option>`).join("");priceCountry.innerHTML=COUNTRIES.map(c=>`<option>${c[0]}</option>`).join("");}
+function setCountry(){curCountry=countrySel.value;localStorage.setItem("smashCountry",curCountry);let c=cInfo(curCountry),p=priceFor(curCountry);document.querySelectorAll(".curText").forEach(e=>e.textContent=c[1]);document.querySelectorAll(".priceText").forEach(e=>e.textContent=p.toLocaleString());payAmount.value=p;renAmount.value=p;}
+async function loadPrices(){const {data}=await db.from("settings").select("*").eq("id",1).single();if(data){prices=data.prices||{};if(data.subscription_amount)prices.UGX=data.subscription_amount;}fillCountries();if(school)curCountry=school.country||curCountry;countrySel.value=curCountry;setCountry();showAdminPrice();}
+function showAdminPrice(){newPrice.value=priceFor(priceCountry.value);allPrices.innerHTML=COUNTRIES.map(x=>`${x[0]}: <b>${x[1]} ${priceFor(x[0]).toLocaleString()}</b>`).join("<br>");}
+async function savePrice(){let c=cInfo(priceCountry.value);prices[c[1]]=+newPrice.value;let u={id:1,prices};if(c[1]=="UGX")u.subscription_amount=+newPrice.value;const {error}=await db.from("settings").upsert(u);alert(error?error.message:"✅ Saved");setCountry();showAdminPrice();}
 function secretTap(){if(++taps>=3){adminCard.style.display="block";taps=0;}}
 function fmt(d){return d?new Date(d).toLocaleString():"-";}
 function expired(s){return s.expires_at&&new Date(s.expires_at)<new Date();}
 function showTab(id){document.querySelectorAll(".tab").forEach(e=>e.style.display="none");document.getElementById(id).style.display="block";}
 function toggleDetails(id){let e=document.getElementById("det-"+id);e.style.display=e.style.display=="none"?"block":"none";}
 
-async function registerSchool(){
-let c=cInfo(curCountry);
-const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,country:c[0],currency:c[1],status:"pending"});
-if(error)return alert(error.message);
-alert("✅ Registered in "+c[0]+"! Pay "+c[1]+" "+priceFor(c[0]).toLocaleString());
-payCode.value=rCode.value.toUpperCase();payCard.style.display="block";
-}
-async function submitSubPayment(){
-let c=payCode.value.trim().toUpperCase();
-const {data:s}=await db.from("schools").select("*").eq("code",c).single();
-if(!s)return alert("Code not found");
-const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:c,amount:+payAmount.value,method:payMethod.value+" "+(s.currency||""),transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});
-alert(error?error.message:"✅ Submitted");
-}
-async function submitRenew(){const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value+" "+school.currency,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});alert(error?error.message:"✅ Submitted");}
+async function registerSchool(){let c=cInfo(curCountry);const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,country:c[0],currency:c[1],status:"pending"});if(error)return alert(error.message);alert("✅ Registered! Pay "+c[1]+" "+priceFor(c[0]).toLocaleString());payCode.value=rCode.value.toUpperCase();payCard.style.display="block";}
+async function submitSubPayment(){let c=payCode.value.trim().toUpperCase();const {data:s}=await db.from("schools").select("*").eq("code",c).single();if(!s)return alert("Code not found");const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:c,amount:+payAmount.value,method:payMethod.value+" "+s.currency,transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});alert(error?error.message:"✅ Submitted");}
+async function submitRenew(){const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});alert(error?error.message:"✅");}
 
 function openAdmin(){if(adminPass.value!=="smash2026")return alert("Wrong");home.style.display="none";adminApp.style.display="block";loadAdmin();}
 async function loadAdmin(){
 const all=await db.from("schools").select("*").order("created_at",{ascending:false});let list=all.data||[];
 if(filterSchool.value)list=list.filter(x=>x.status==filterSchool.value);
-let q=searchSchool.value.toLowerCase();if(q)list=list.filter(x=>(x.name+x.code+x.owner_name+x.phone+x.country).toLowerCase().includes(q));
-let pq=db.from("subscription_payments").select("*,schools(name,country,currency)").order("created_at",{ascending:false});
-if(filterPay.value)pq=pq.eq("status",filterPay.value);
+let q=searchSchool.value.toLowerCase();if(q)list=list.filter(x=>(x.name+x.code+x.country+x.owner_name).toLowerCase().includes(q));
+let pq=db.from("subscription_payments").select("*,schools(name,country,currency)").order("created_at",{ascending:false});if(filterPay.value)pq=pq.eq("status",filterPay.value);
 const p=await pq,ap=await db.from("subscription_payments").select("*");
-statSchools.textContent=(all.data||[]).length;statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;
-statPayPending.textContent=(ap.data||[]).filter(x=>x.status=="pending").length;
-statMoney.textContent="Countries: "+[...new Set((all.data||[]).map(x=>x.country||"Uganda"))].join(", ");
-subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> ${x.schools?.country||""}<br>${x.schools?.currency||""} ${x.amount.toLocaleString()} ${x.method||""}<br>${x.transaction_id||""} ${x.phone||""} <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅ Approve</button><button class="small orange" onclick="cancelPay('${x.id}')">❌</button><button class="small red" onclick="delPay('${x.id}')">🗑</button></div>`).join("")||"None";
-schools.innerHTML=list.map(x=>`<div class="item"><b>${x.name}</b> ${x.code}<br>🌍 ${x.country||"Uganda"} (${x.currency||"UGX"}) ${x.owner_name||""} ${x.phone||""} <b>${x.status}</b><br><button class="small dark" onclick="toggleDetails('${x.id}')">👁 Details</button><div id="det-${x.id}" class="details" style="display:none">Country: ${x.country}<br>Owner: ${x.owner_name}<br>Phone: ${x.phone}<br>Location: ${x.location}<br>Password: ${x.password}<br>Expires: ${fmt(x.expires_at)}</div><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌ Cancel</button><button class="small dark" onclick="resetPass('${x.id}')">🔐 Reset</button><button class="small red" onclick="delSchool('${x.id}')">🗑</button></div>`).join("")||"None";
+statSchools.textContent=(all.data||[]).length;statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;statPayPending.textContent=(ap.data||[]).filter(x=>x.status=="pending").length;
+statMoney.textContent="Countries: "+[...new Set((all.data||[]).map(x=>x.country))].join(", ");
+subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> ${x.schools?.currency||""} ${x.amount.toLocaleString()} <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅</button><button class="small orange" onclick="cancelPay('${x.id}')">❌</button><button class="small red" onclick="delPay('${x.id}')">🗑</button></div>`).join("")||"None";
+schools.innerHTML=list.map(x=>`<div class="item"><b>${x.name}</b> ${x.code}<br>🌍 ${x.country} ${x.owner_name||""} ${x.phone||""} <b>${x.status}</b><br><button class="small dark" onclick="toggleDetails('${x.id}')">👁</button><div id="det-${x.id}" class="details" style="display:none">Owner:${x.owner_name}<br>Phone:${x.phone}<br>Location:${x.location}<br>Password:${x.password}<br>Expires:${fmt(x.expires_at)}</div><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌</button><button class="small red" onclick="delSchool('${x.id}')">🗑</button></div>`).join("");
 }
 async function approvePay(id,sid){await db.from("subscription_payments").update({status:"approved"}).eq("id",id);approveSchool(sid);}
 async function cancelPay(id){await db.from("subscription_payments").update({status:"cancelled"}).eq("id",id);loadAdmin();}
-async function delPay(id){if(confirm("Delete?")){await db.from("subscription_payments").delete().eq("id",id);loadAdmin();}}
-async function approveSchool(id){let e=new Date();e.setMonth(e.getMonth()+12);await db.from("schools").update({status:"approved",approved_at:new Date().toISOString(),expires_at:e.toISOString()}).eq("id",id);alert("✅ "+e.toDateString());loadAdmin();}
+async function delPay(id){await db.from("subscription_payments").delete().eq("id",id);loadAdmin();}
+async function approveSchool(id){let e=new Date();e.setMonth(e.getMonth()+12);await db.from("schools").update({status:"approved",approved_at:new Date().toISOString(),expires_at:e.toISOString()}).eq("id",id);loadAdmin();}
 async function cancelSchool(id){await db.from("schools").update({status:"cancelled"}).eq("id",id);loadAdmin();}
-async function resetPass(id){let p=prompt("New password");if(p){await db.from("schools").update({password:p}).eq("id",id);alert(p);}}
 async function delSchool(id){if(confirm("Delete?")){await db.from("schools").delete().eq("id",id);loadAdmin();}}
 
 async function login(){
 const {data}=await db.from("schools").select("*").eq("code",code.value.trim().toUpperCase()).eq("password",pass.value).single();
-if(!data)return alert("Wrong code/password");
-if(data.status!="approved")return alert("⏳ Pay "+(data.currency||"UGX")+" "+priceFor(data.country||"Uganda").toLocaleString());
-if(expired(data))return alert("⏰ Expired");
-school=data;localStorage.setItem("smashSchool",JSON.stringify(school));showApp();
+if(!data)return alert("Wrong");
+if(data.status!="approved"||expired(data))return alert("⏳ Pay / Renew to activate");
+school=data;me={name:data.owner_name||"Owner",role:"Owner",class_name:""};
+localStorage.setItem("smashSchool",JSON.stringify(school));localStorage.setItem("smashMe",JSON.stringify(me));showApp();
 }
-function logout(){localStorage.removeItem("smashSchool");location.reload();}
+async function staffLogin(){
+const {data:s}=await db.from("schools").select("*").eq("code",sCode.value.trim().toUpperCase()).single();
+if(!s)return alert("School code not found");
+if(s.status!="approved"||expired(s))return alert("School subscription expired");
+const {data}=await db.from("staff").select("*").eq("school_id",s.id).eq("username",sUser.value.trim().toLowerCase()).eq("password",sPass.value).eq("status","active").single();
+if(!data)return alert("Wrong staff username/password");
+school=s;me={id:data.id,name:data.full_name,role:data.role,class_name:data.class_name||""};
+localStorage.setItem("smashSchool",JSON.stringify(school));localStorage.setItem("smashMe",JSON.stringify(me));showApp();
+}
+function logout(){localStorage.removeItem("smashSchool");localStorage.removeItem("smashMe");location.reload();}
 async function showApp(){
-if(!school)return;
+if(!school||!me)return;
 const {data}=await db.from("schools").select("*").eq("id",school.id).single();
 if(!data||data.status!="approved"||expired(data)){logout();return;}
 school=data;curCountry=school.country||"Uganda";setCountry();
 home.style.display="none";app.style.display="block";
 schoolTitle.textContent="🏫 "+school.name;
-ownerDetails.innerHTML=`👤 ${school.owner_name||"-"}<br>🌍 ${school.country||"Uganda"} (${school.currency||"UGX"})<br>🔑 ${school.code}<br>📞 ${school.phone||"-"}<br>📍 ${school.location||"-"}`;
+ownerDetails.innerHTML=`👑 <b>Owner:</b> ${school.owner_name||"-"}<br>🏫 <b>School:</b> ${school.name}<br>🔑 <b>Code:</b> ${school.code}<br>🌍 <b>Country:</b> ${school.country} (${school.currency})<br>📞 <b>Phone:</b> ${school.phone||"-"}<br>📍 <b>Location:</b> ${school.location||"-"}<br>📌 <b>Status:</b> ${school.status}<br>📝 <b>Registered:</b> ${fmt(school.created_at)}`;
 expiryInfo.textContent="⏰ Expires: "+fmt(school.expires_at);
-eOwner.value=school.owner_name||"";ePhone.value=school.phone||"";eLocation.value=school.location||"";
-loadStudents();loadPayments();loadMyStats();
+eOwner.value=school.owner_name||"";eName.value=school.name||"";ePhone.value=school.phone||"";eLocation.value=school.location||"";
+applyRole();loadStudents();loadPayments();loadStaff();loadMyStats();
 }
 async function loadMyStats(){
 const st=await db.from("students").select("id").eq("school_id",school.id);
+const sf=await db.from("staff").select("id").eq("school_id",school.id);
 const py=await db.from("payments").select("amount").eq("school_id",school.id);
 const at=await db.from("attendance").select("id").eq("school_id",school.id).eq("date",new Date().toISOString().slice(0,10)).eq("status","present");
-myStudents.textContent=(st.data||[]).length;myFees.textContent=(school.currency||"")+" "+(py.data||[]).reduce((a,x)=>a+x.amount,0).toLocaleString();myPresent.textContent=(at.data||[]).length;
+myStudents.textContent=(st.data||[]).length;myStaff.textContent=(sf.data||[]).length;
+myFees.textContent=can("fees")?school.currency+" "+(py.data||[]).reduce((a,x)=>a+x.amount,0).toLocaleString():"🔒";
+myPresent.textContent=(at.data||[]).length;
 }
-async function saveMyDetails(){await db.from("schools").update({owner_name:eOwner.value,phone:ePhone.value,location:eLocation.value}).eq("id",school.id);alert("✅ Saved");showApp();}
-async function changePassword(){if(oldPass.value!==school.password)return alert("Old wrong");if(newPass.value!==confirmPass.value)return alert("Mismatch");await db.from("schools").update({password:newPass.value}).eq("id",school.id);school.password=newPass.value;alert("✅");}
-async function addStudent(){const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:stClass.value,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();loadMyStats();}
+async function addStaff(){
+const {error}=await db.from("staff").insert({school_id:school.id,full_name:staffName.value,username:staffUser.value.trim().toLowerCase(),password:staffPass.value,role:staffRole.value,class_name:staffClass.value,phone:staffPhone.value});
+if(error)return alert(error.message);
+alert("✅ Staff created\nSchool Code: "+school.code+"\nUsername: "+staffUser.value.toLowerCase()+"\nPassword: "+staffPass.value+"\nRole: "+staffRole.value);
+staffName.value=staffUser.value=staffPass.value="";loadStaff();loadMyStats();
+}
+async function loadStaff(){
+const {data}=await db.from("staff").select("*").eq("school_id",school.id).order("role");
+staffList.innerHTML=(data||[]).map(s=>`<div class="item"><b>${s.full_name}</b> <span class="badge">${s.role}</span><br>👤 ${s.username} ${s.class_name?"| "+s.class_name:""} 📞 ${s.phone||""}<br>Status: ${s.status}<br>
+${me.role=="Owner"?`<button class="small orange" onclick="toggleStaff('${s.id}','${s.status}')">${s.status=="active"?"🚫 Disable":"✅ Enable"}</button><button class="small dark" onclick="resetStaff('${s.id}')">🔐 Reset Password</button><button class="small red" onclick="delStaff('${s.id}')">🗑 Delete</button>`:""}</div>`).join("")||"No staff yet. Owner create staff above.";
+}
+async function toggleStaff(id,st){await db.from("staff").update({status:st=="active"?"disabled":"active"}).eq("id",id);loadStaff();}
+async function resetStaff(id){let p=prompt("New staff password");if(p){await db.from("staff").update({password:p}).eq("id",id);alert("✅ "+p);}}
+async function delStaff(id){if(confirm("Delete staff?")){await db.from("staff").delete().eq("id",id);loadStaff();loadMyStats();}}
+
+async function saveMyDetails(){await db.from("schools").update({owner_name:eOwner.value,name:eName.value,phone:ePhone.value,location:eLocation.value}).eq("id",school.id);alert("✅ Saved");showApp();}
+async function changePassword(){
+if(me.role=="Owner"){
+if(oldPass.value!==school.password)return alert("Old wrong");
+await db.from("schools").update({password:newPass.value}).eq("id",school.id);
+}else{
+const {data}=await db.from("staff").select("*").eq("id",me.id).single();
+if(oldPass.value!==data.password)return alert("Old wrong");
+await db.from("staff").update({password:newPass.value}).eq("id",me.id);
+}
+alert("✅ Changed");
+}
+async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();loadMyStats();}
 async function loadStudents(){
-const {data}=await db.from("students").select("*").eq("school_id",school.id);let l=data||[];
-students.innerHTML=l.map(s=>`<div class="item"><b>${s.full_name}</b> ${s.class_name}<button class="small red" onclick="delStudent('${s.id}')">Delete</button></div>`).join("")||"None";
-payStudent.innerHTML=l.map(s=>`<option value="${s.id}">${s.full_name} - ${s.class_name}</option>`).join("");
-attendance.innerHTML=l.map(s=>`<div class="item"><b>${s.full_name}</b><br><button class="small" onclick="mark('${s.id}','present')">✅ Present</button><button class="small red" onclick="mark('${s.id}','absent')">❌ Absent</button></div>`).join("");
+let q=db.from("students").select("*").eq("school_id",school.id).order("class_name");
+if(me.role=="Class Teacher"&&me.class_name)q=q.eq("class_name",me.class_name);
+const {data}=await q;let l=data||[];
+let s=(searchStudent.value||"").toLowerCase();if(s)l=l.filter(x=>(x.full_name+x.class_name).toLowerCase().includes(s));
+students.innerHTML=l.map(x=>`<div class="item"><b>${x.full_name}</b> ${x.class_name} ${x.gender||""} ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
+payStudent.innerHTML=l.map(x=>`<option value="${x.id}">${x.full_name} - ${x.class_name}</option>`).join("");
+attendance.innerHTML=l.map(x=>`<div class="item"><b>${x.full_name}</b> ${x.class_name}<br><button class="small" onclick="mark('${x.id}','present')">✅ Present</button><button class="small red" onclick="mark('${x.id}','absent')">❌ Absent</button></div>`).join("");
 }
 async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();loadMyStats();}}
-async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);loadPayments();loadMyStats();}
-async function loadPayments(){
-const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});
-totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();
-payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");
-}
+async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Saved");loadPayments();loadMyStats();}
+async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");}
 async function mark(sid,s){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status:s},{onConflict:"student_id,date"});alert(error?error.message:"✅ "+s);loadMyStats();}
 loadPrices().then(showApp);
 </script></body></html>
