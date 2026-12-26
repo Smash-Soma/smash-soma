@@ -3,13 +3,15 @@
 <title>SmashSoma</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}.card{background:#fff;padding:18px;border-radius:14px;margin:15px auto;max-width:700px;box-shadow:0 2px 10px #0002}
-h1,h2{color:#0f766e}h1{text-align:center}input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+h1,h2{color:#0f766e}h1{text-align:center}input,select,button,textarea{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px;font-family:Arial}
 button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}
 .item{border-bottom:1px solid #eee;padding:12px 0}.small{width:auto;padding:8px 12px;margin:4px}
 .stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:80px;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
 .paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center}.details{background:#f8fafc;padding:12px;border-radius:10px;line-height:1.7}
 .menu{display:flex;gap:6px;flex-wrap:wrap}.menu button{flex:1;min-width:95px}#secret{text-align:center;color:#94a3b8;padding:25px}
 .badge{background:#0f766e;color:#fff;padding:4px 10px;border-radius:20px}
+.stars{font-size:42px;text-align:center;letter-spacing:6px;cursor:pointer;color:#f59e0b;user-select:none}
+.starText{color:#f59e0b;font-size:18px;letter-spacing:2px}
 </style></head><body>
 <h1>🎓 SmashSoma</h1><p style="text-align:center">Smash Paperwork. Manage Your School Easily. 🌍</p>
 
@@ -44,6 +46,16 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <select id="rLevel"><option value="primary">Primary Section</option><option value="secondary">Secondary Section</option><option value="both">Primary & Secondary</option></select>
 <button onclick="registerSchool()">📝 Register</button></div>
 
+<div class="card"><h2>⭐ Rate SmashSoma</h2>
+<p id="avgStars" style="text-align:center;font-size:18px"></p>
+<div class="stars" id="starBox"></div>
+<p id="starLabel" style="text-align:center"></p>
+<input id="revName" placeholder="Your Name / School Name">
+<textarea id="revComment" rows="3" placeholder="Write your comment..."></textarea>
+<button class="gold" onclick="submitReview()">⭐ Post Comment</button>
+<h3>💬 Comments</h3>
+<div id="reviewsList">Loading...</div></div>
+
 <div class="card" id="adminCard" style="display:none"><h2>👑 Super Admin</h2>
 <input id="adminPass" type="password"><button class="dark" onclick="openAdmin()">Command Dashboard</button></div>
 <div id="secret" onclick="secretTap()">© SmashSoma</div></div>
@@ -53,6 +65,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <p id="statMoney"></p><button onclick="loadAdmin()">🔄 Refresh</button><button class="red" onclick="location.reload()">Close</button></div>
 <div class="card"><h2>💵 Price By Country</h2><select id="priceCountry" onchange="showAdminPrice()"></select>
 <input id="newPrice" type="number"><button class="gold" onclick="savePrice()">💾 Save</button><p id="allPrices"></p></div>
+<div class="card"><h2>⭐ Reviews</h2><div id="adminReviews"></div></div>
 <div class="card"><h2>💰 Payments</h2><select id="filterPay" onchange="loadAdmin()"><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option><option value="">All</option></select><div id="subPayments"></div></div>
 <div class="card"><h2>🏫 Schools</h2><input id="searchSchool" placeholder="Search" oninput="loadAdmin()">
 <select id="filterSchool" onchange="loadAdmin()"><option value="">All</option><option value="pending">Waiting</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select><div id="schools"></div></div></div>
@@ -156,7 +169,28 @@ const CURR={
 function currFor(country){return CURR[country]||{name:"International Curriculum",p:["Kindergarten",...seq("Grade ",1,6)],s:seq("Grade ",7,12),terms:T3};}
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
 let me=JSON.parse(localStorage.getItem("smashMe")||"null");
-let prices={},taps=0,curCountry=localStorage.getItem("smashCountry")||"Uganda";
+let prices={},taps=0,curCountry=localStorage.getItem("smashCountry")||"Uganda",myStars=5;
+function esc(t){return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function starStr(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);}
+function setStars(n){myStars=n;starBox.innerHTML=[1,2,3,4,5].map(i=>`<span onclick="setStars(${i})">${i<=n?"★":"☆"}</span>`).join("");starLabel.textContent=n+" star"+(n>1?"s":"");}
+async function submitReview(){
+if(!revName.value.trim())return alert("Write your name");
+if(!revComment.value.trim())return alert("Write a comment");
+const {error}=await db.from("reviews").insert({name:revName.value.trim(),country:curCountry,stars:myStars,comment:revComment.value.trim()});
+if(error)return alert(error.message);
+alert("⭐ Thank you! Comment posted");
+revComment.value="";loadReviews();
+}
+async function loadReviews(){
+const {data,error}=await db.from("reviews").select("*").order("created_at",{ascending:false}).limit(50);
+if(error){reviewsList.textContent=error.message;return;}
+let l=data||[];
+if(!l.length){avgStars.textContent="No ratings yet. Be first ⭐";reviewsList.textContent="No comments yet.";return;}
+let avg=(l.reduce((a,x)=>a+(x.stars||0),0)/l.length).toFixed(1);
+avgStars.innerHTML=`<span class="starText">${starStr(Math.round(avg))}</span><br><b>${avg} / 5</b> from ${l.length} review${l.length>1?"s":""}`;
+reviewsList.innerHTML=l.map(x=>`<div class="item"><span class="starText">${starStr(x.stars||0)}</span><br><b>${esc(x.name)}</b> 🌍 ${esc(x.country||"")}<br>${esc(x.comment)}<br><small>${fmt(x.created_at)}</small></div>`).join("");
+}
+async function delReview(id){if(confirm("Delete this comment?")){await db.from("reviews").delete().eq("id",id);loadAdmin();loadReviews();}}
 function cInfo(n){return COUNTRIES.find(c=>c[0]==n)||COUNTRIES[0];}
 function priceFor(n){let c=cInfo(n);return prices[c[1]]||c[2];}
 function levelText(l){return l=="primary"?"Primary Section":l=="secondary"?"Secondary Section":"Primary & Secondary";}
@@ -205,7 +239,8 @@ const all=await db.from("schools").select("*").order("created_at",{ascending:fal
 if(filterSchool.value)list=list.filter(x=>x.status==filterSchool.value);
 let q=searchSchool.value.toLowerCase();if(q)list=list.filter(x=>(x.name+x.code+x.country+x.owner_name).toLowerCase().includes(q));
 let pq=db.from("subscription_payments").select("*,schools(name,country,currency)").order("created_at",{ascending:false});if(filterPay.value)pq=pq.eq("status",filterPay.value);
-const p=await pq,ap=await db.from("subscription_payments").select("*");
+const p=await pq,ap=await db.from("subscription_payments").select("*"),rv=await db.from("reviews").select("*").order("created_at",{ascending:false});
+adminReviews.innerHTML=(rv.data||[]).map(x=>`<div class="item"><span class="starText">${starStr(x.stars||0)}</span> <b>${esc(x.name)}</b> ${esc(x.country||"")}<br>${esc(x.comment)}<br><button class="small red" onclick="delReview('${x.id}')">🗑 Delete</button></div>`).join("")||"No reviews";
 statSchools.textContent=(all.data||[]).length;statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;statPayPending.textContent=(ap.data||[]).filter(x=>x.status=="pending").length;
 statMoney.textContent="Countries: "+[...new Set((all.data||[]).map(x=>x.country))].join(", ");
 subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> ${x.schools?.currency||""} ${x.amount.toLocaleString()} <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅</button><button class="small orange" onclick="cancelPay('${x.id}')">❌</button><button class="small red" onclick="delPay('${x.id}')">🗑</button></div>`).join("")||"None";
@@ -298,5 +333,5 @@ async function delStudent(id){if(confirm("Delete?")){await db.from("students").d
 async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Saved");loadPayments();loadMyStats();}
 async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");}
 async function mark(sid,s){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status:s},{onConflict:"student_id,date"});alert(error?error.message:"✅ "+s);loadMyStats();}
-loadPrices().then(showApp);
+setStars(5);loadReviews();loadPrices().then(showApp);
 </script></body></html>
