@@ -4,14 +4,18 @@
 <style>
 body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}.card{background:#fff;padding:18px;border-radius:14px;margin:15px auto;max-width:700px;box-shadow:0 2px 10px #0002}
 h1,h2{color:#0f766e}h1{text-align:center}input,select,button,textarea{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px;font-family:Arial}
-button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}
+button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}.grey{background:#64748b}
 .item{border-bottom:1px solid #eee;padding:12px 0}.small{width:auto;padding:8px 12px;margin:4px}
 .stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:80px;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
 .paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center}.details{background:#f8fafc;padding:12px;border-radius:10px;line-height:1.7}
 .menu{display:flex;gap:6px;flex-wrap:wrap}.menu button{flex:1;min-width:95px}#secret{text-align:center;color:#94a3b8;padding:25px}
 .badge{background:#0f766e;color:#fff;padding:4px 10px;border-radius:20px}
+.badgeRed{background:#dc2626;color:#fff;padding:4px 10px;border-radius:20px}
+.badgeGrey{background:#94a3b8;color:#fff;padding:4px 10px;border-radius:20px}
 .stars{font-size:42px;text-align:center;letter-spacing:6px;cursor:pointer;color:#f59e0b;user-select:none}
 .starText{color:#f59e0b;font-size:18px;letter-spacing:2px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9px;text-align:left}th{background:#ecfdf5}
+@media print{body{background:#fff}.menu,button{display:none}.card{box-shadow:none}}
 </style></head><body>
 <h1>🎓 SmashSoma</h1><p style="text-align:center">Smash Paperwork. Manage Your School Easily. 🌍</p>
 
@@ -79,7 +83,7 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <div class="menu">
 <button id="btnStudents" onclick="showTab('tabStudents')">👨‍🎓 Students</button>
 <button id="btnFees" onclick="showTab('tabFees')">💰 Fees</button>
-<button id="btnAttend" onclick="showTab('tabAttend')">✅ Attendance</button>
+<button id="btnAttend" onclick="showTab('tabAttend');loadAttendanceSheet()">✅ Attendance</button>
 <button id="btnStaff" onclick="showTab('tabStaff')">👥 Staff</button>
 <button id="btnSettings" class="dark" onclick="showTab('tabSettings')">⚙️ Settings</button></div>
 <button id="btnRenew" class="gold" onclick="renewCard.style.display='block'">💰 Pay / Renew</button>
@@ -103,7 +107,18 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <button onclick="addPayment()">Save Payment</button></div>
 <h3 id="totalFees"></h3><div id="payments"></div></div>
 
-<div class="card tab" id="tabAttend" style="display:none"><h2>✅ Attendance Today</h2><div id="attendance"></div></div>
+<div class="card tab" id="tabAttend" style="display:none"><h2>✅ Attendance Sheet</h2>
+<label><b>Date</b></label><input type="date" id="attDate" onchange="loadAttendanceSheet()">
+<label><b>Class</b></label><select id="attClass" onchange="loadAttendanceSheet()"></select>
+<div class="stats">
+<div class="stat"><b id="attPresent">0</b><br>✅ Present</div>
+<div class="stat"><b id="attAbsent">0</b><br>❌ Absent</div>
+<div class="stat"><b id="attNotMarked">0</b><br>⚪ Not Marked</div>
+<div class="stat"><b id="attTotal">0</b><br>Total</div>
+</div>
+<p id="attInfo" style="text-align:center"></p>
+<button class="dark" onclick="window.print()">🖨️ Print Sheet</button>
+<div id="attendance">Loading sheet...</div></div>
 
 <div class="card tab" id="tabStaff" style="display:none"><h2>👥 School Staff & Roles</h2>
 <div id="addStaffBox">
@@ -195,7 +210,7 @@ function cInfo(n){return COUNTRIES.find(c=>c[0]==n)||COUNTRIES[0];}
 function priceFor(n){let c=cInfo(n);return prices[c[1]]||c[2];}
 function levelText(l){return l=="primary"?"Primary Section":l=="secondary"?"Secondary Section":"Primary & Secondary";}
 function getClasses(){let cu=currFor(school?.country||curCountry);let l=school?.level||"both";return l=="primary"?cu.p:l=="secondary"?cu.s:[...cu.p,...cu.s];}
-function fillClasses(){stClass.innerHTML=getClasses().map(c=>`<option>${c}</option>`).join("");staffClass.innerHTML='<option value="">No Class / Not Class Teacher</option>'+getClasses().map(c=>`<option>${c}</option>`).join("");}
+function fillClasses(){stClass.innerHTML=getClasses().map(c=>`<option>${c}</option>`).join("");staffClass.innerHTML='<option value="">No Class / Not Class Teacher</option>'+getClasses().map(c=>`<option>${c}</option>`).join("");attClass.innerHTML='<option value="">All Classes</option>'+getClasses().map(c=>`<option>${c}</option>`).join("");if(me&&me.role=="Class Teacher"&&me.class_name)attClass.value=me.class_name;}
 function fillTerms(){let cu=currFor(school?.country||curCountry);payTerm.innerHTML=cu.terms.map(t=>`<option>${t}</option>`).join("");}
 function can(action){
 if(!me)return false;let r=me.role;
@@ -280,7 +295,8 @@ schoolTitle.textContent="🏫 "+school.name;
 ownerDetails.innerHTML=`👑 <b>Owner:</b> ${school.owner_name||"-"}<br>🏫 <b>School:</b> ${school.name}<br>🎓 <b>Section:</b> ${levelText(school.level)}<br>📚 <b>Curriculum:</b> ${currFor(school.country).name}<br>🔑 <b>Code:</b> ${school.code}<br>🌍 <b>Country:</b> ${school.country} (${school.currency})<br>📞 <b>Phone:</b> ${school.phone||"-"}<br>📍 <b>Location:</b> ${school.location||"-"}<br>📌 <b>Status:</b> ${school.status}<br>📝 <b>Registered:</b> ${fmt(school.created_at)}`;
 expiryInfo.textContent="⏰ Expires: "+fmt(school.expires_at);
 eOwner.value=school.owner_name||"";eName.value=school.name||"";ePhone.value=school.phone||"";eLocation.value=school.location||"";eLevel.value=school.level||"both";
-fillClasses();fillTerms();applyRole();loadStudents();loadPayments();loadStaff();loadMyStats();
+if(!attDate.value)attDate.value=new Date().toISOString().slice(0,10);
+fillClasses();fillTerms();applyRole();loadStudents();loadPayments();loadStaff();loadMyStats();loadAttendanceSheet();
 }
 async function loadMyStats(){
 const st=await db.from("students").select("id").eq("school_id",school.id);
@@ -319,19 +335,43 @@ await db.from("staff").update({password:newPass.value}).eq("id",me.id);
 }
 alert("✅ Changed");
 }
-async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();loadMyStats();}
+async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();loadMyStats();loadAttendanceSheet();}
 async function loadStudents(){
-let q=db.from("students").select("*").eq("school_id",school.id).order("class_name");
+let q=db.from("students").select("*").eq("school_id",school.id).order("class_name").order("full_name");
 if(me.role=="Class Teacher"&&me.class_name)q=q.eq("class_name",me.class_name);
 const {data}=await q;let l=data||[];
-let s=(searchStudent.value||"").toLowerCase();if(s)l=l.filter(x=>(x.full_name+x.class_name).toLowerCase().includes(s));
-students.innerHTML=l.map(x=>`<div class="item"><b>${x.full_name}</b> ${x.class_name} ${x.gender||""} ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
-payStudent.innerHTML=l.map(x=>`<option value="${x.id}">${x.full_name} - ${x.class_name}</option>`).join("");
-attendance.innerHTML=l.map(x=>`<div class="item"><b>${x.full_name}</b> ${x.class_name}<br><button class="small" onclick="mark('${x.id}','present')">✅ Present</button><button class="small red" onclick="mark('${x.id}','absent')">❌ Absent</button></div>`).join("");
+let s=(searchStudent.value||"").toLowerCase();let shown=s?l.filter(x=>(x.full_name+x.class_name).toLowerCase().includes(s)):l;
+students.innerHTML=shown.map(x=>`<div class="item"><b>${esc(x.full_name)}</b> ${x.class_name} ${x.gender||""} ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
+payStudent.innerHTML=l.map(x=>`<option value="${x.id}">${esc(x.full_name)} - ${x.class_name}</option>`).join("");
 }
-async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();loadMyStats();}}
+async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();loadMyStats();loadAttendanceSheet();}}
 async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Saved");loadPayments();loadMyStats();}
-async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");}
-async function mark(sid,s){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status:s},{onConflict:"student_id,date"});alert(error?error.message:"✅ "+s);loadMyStats();}
+async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${esc(p.students?.full_name||"")}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");}
+async function loadAttendanceSheet(){
+if(!school)return;
+if(!attDate.value)attDate.value=new Date().toISOString().slice(0,10);
+let date=attDate.value;
+let q=db.from("students").select("*").eq("school_id",school.id).order("class_name").order("full_name");
+if(me.role=="Class Teacher"&&me.class_name)q=q.eq("class_name",me.class_name);
+else if(attClass.value)q=q.eq("class_name",attClass.value);
+const st=await q;let l=st.data||[];
+const at=await db.from("attendance").select("*").eq("school_id",school.id).eq("date",date);
+if(at.error){attendance.textContent=at.error.message;return;}
+let map={};(at.data||[]).forEach(x=>map[x.student_id]=x.status);
+let present=l.filter(x=>map[x.id]=="present").length;
+let absent=l.filter(x=>map[x.id]=="absent").length;
+attPresent.textContent=present;attAbsent.textContent=absent;attNotMarked.textContent=l.length-present-absent;attTotal.textContent=l.length;
+attInfo.innerHTML=`📅 <b>${date}</b> ${attClass.value?"| Class: <b>"+attClass.value+"</b>":"| All Classes"}`;
+if(!l.length){attendance.innerHTML="No students in this class yet. Add students first.";return;}
+attendance.innerHTML=`<table><tr><th>#</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr>`+
+l.map((x,i)=>{let s=map[x.id];let badge=s=="present"?'<span class="badge">✅ Present</span>':s=="absent"?'<span class="badgeRed">❌ Absent</span>':'<span class="badgeGrey">⚪ Not Marked</span>';
+return `<tr><td>${i+1}</td><td><b>${esc(x.full_name)}</b></td><td>${x.class_name}</td><td>${badge}</td><td><button class="small" onclick="mark('${x.id}','present')">✅</button><button class="small red" onclick="mark('${x.id}','absent')">❌</button></td></tr>`;}).join("")+`</table>`;
+}
+async function mark(sid,s){
+let date=attDate.value||new Date().toISOString().slice(0,10);
+const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status:s,date:date},{onConflict:"student_id,date"});
+if(error)return alert(error.message);
+loadAttendanceSheet();loadMyStats();
+}
 setStars(5);loadReviews();loadPrices().then(showApp);
 </script></body></html>
