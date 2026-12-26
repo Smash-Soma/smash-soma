@@ -5,7 +5,7 @@
 <style>
 body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}.card{background:#fff;padding:18px;border-radius:14px;margin:15px auto;max-width:700px;box-shadow:0 2px 10px #0002}
 h1,h2{color:#0f766e}h1{text-align:center}input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
-button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}
+button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#dc2626}.orange{background:#ea580c}.dark{background:#111827}.gold{background:#d97706}.momo{background:#ffcc00;color:#111}
 .item{border-bottom:1px solid #eee;padding:12px 0}.small{width:auto;padding:8px 12px;margin:4px}
 .stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:80px;background:#ecfdf5;padding:12px;border-radius:10px;text-align:center}
 .paybox{background:#fffbeb;border:2px solid #f59e0b;padding:15px;border-radius:12px;text-align:center}.details{background:#f8fafc;padding:12px;border-radius:10px;line-height:1.7}
@@ -27,10 +27,15 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <input id="sPass" type="password" placeholder="Staff Password">
 <button class="dark" onclick="staffLogin()">Login as Staff</button></div>
 <div class="card" id="payCard" style="display:none"><h2>💰 Pay</h2>
-<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>MTN +256 771 218 437 Kwemoi Levi<br>
+<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>
+📱 <b>MTN MoMoPay Merchant Code:</b><br><span style="font-size:28px;font-weight:bold">79564041</span><br>
+Dial <b>*165*3#</b> → Enter Merchant Code <b>79564041</b> → Enter Amount → Enter PIN<br>
+<button class="momo" onclick="payMoMo()">📱 Pay with MoMoPay *165*3#</button>
+<button class="dark" onclick="copyMoMo()">📋 Copy Merchant Code</button>
+MTN +256 771 218 437 Kwemoi Levi<br>
 <a href="https://wa.me/256771218437" target="_blank"><button>💬 WhatsApp</button></a></div>
 <input id="payCode" placeholder="School Code"><input id="payAmount" type="number">
-<select id="payMethod"><option>Mobile Money</option><option>Bank</option><option>Card</option><option>Cash</option></select>
+<select id="payMethod"><option>MTN MoMoPay Merchant 79564041</option><option>Mobile Money</option><option>Bank</option><option>Card</option><option>Cash</option></select>
 <input id="payTxn" placeholder="Transaction ID"><input id="payPhone" placeholder="Phone Used">
 <button class="gold" onclick="submitSubPayment()">✅ Submit Payment</button></div>
 <div class="card"><h2>📝 Register School</h2>
@@ -68,8 +73,13 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <button class="red" onclick="logout()">Logout</button></div>
 
 <div class="card" id="renewCard" style="display:none"><h2>💰 Renew</h2>
-<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>+256 771 218 437 Kwemoi Levi</div>
-<input id="renAmount" type="number"><select id="renMethod"><option>Mobile Money</option><option>Bank</option><option>Card</option></select>
+<div class="paybox">Pay <b><span class="curText"></span> <span class="priceText"></span></b><br>
+📱 <b>MTN MoMoPay Merchant Code:</b><br><span style="font-size:28px;font-weight:bold">79564041</span><br>
+Dial <b>*165*3#</b> → Enter <b>79564041</b> → Amount → PIN<br>
+<button class="momo" onclick="payMoMo()">📱 Pay with MoMoPay *165*3#</button>
+<button class="dark" onclick="copyMoMo()">📋 Copy Merchant Code</button>
++256 771 218 437 Kwemoi Levi</div>
+<input id="renAmount" type="number"><select id="renMethod"><option>MTN MoMoPay Merchant 79564041</option><option>Mobile Money</option><option>Bank</option><option>Card</option></select>
 <input id="renTxn" placeholder="Transaction ID"><input id="renPhone" placeholder="Phone">
 <button class="gold" onclick="submitRenew()">Submit</button></div>
 
@@ -111,6 +121,10 @@ button{background:#0f766e;color:#fff;border:0;font-weight:bold}.red{background:#
 <button onclick="changePassword()">Change Password</button></div></div>
 
 <script>
+const MOMO_CODE="79564041";
+function copyMoMo(){navigator.clipboard&&navigator.clipboard.writeText(MOMO_CODE);alert("✅ Merchant Code copied: "+MOMO_CODE);}
+function payMoMo(){copyMoMoSilent();alert("📱 MoMoPay\n\n1. Dial *165*3#\n2. Enter Merchant Code: "+MOMO_CODE+"\n3. Enter Amount\n4. Enter PIN\n\nAfter paying, come back and submit Transaction ID.");location.href="tel:*165*3%23";}
+function copyMoMoSilent(){try{navigator.clipboard.writeText(MOMO_CODE);}catch(e){}}
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
 const COUNTRIES=[["Uganda","UGX",50000],["Kenya","KES",1800],["Tanzania","TZS",35000],["Rwanda","RWF",18000],["Burundi","BIF",40000],["South Sudan","SSP",60000],["Ethiopia","ETB",1800],["Nigeria","NGN",20000],["Ghana","GHS",200],["Zambia","ZMW",350],["Malawi","MWK",25000],["Zimbabwe","USD",15],["South Africa","ZAR",270],["Cameroon","XAF",9000],["DR Congo","CDF",40000],["Somalia","USD",15],["Mozambique","MZN",950],["Botswana","BWP",200],["Namibia","NAD",270],["Angola","AOA",14000],["United States","USD",15],["United Kingdom","GBP",12],["Canada","CAD",20],["Australia","AUD",23],["India","INR",1250],["Pakistan","PKR",4200],["Bangladesh","BDT",1800],["Philippines","PHP",850],["Indonesia","IDR",240000],["Other Country","USD",15]];
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
@@ -133,7 +147,7 @@ function fmt(d){return d?new Date(d).toLocaleString():"-";}
 function expired(s){return s.expires_at&&new Date(s.expires_at)<new Date();}
 function showTab(id){document.querySelectorAll(".tab").forEach(e=>e.style.display="none");document.getElementById(id).style.display="block";if(id=="tabAttend")loadRegister();}
 function toggleDetails(id){let e=document.getElementById("det-"+id);e.style.display=e.style.display=="none"?"block":"none";}
-async function registerSchool(){let c=cInfo(curCountry);const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,level:rLevel.value,country:c[0],currency:c[1],status:"pending"});if(error)return alert(error.message);alert("✅ Registered! Pay "+c[1]+" "+priceFor(c[0]).toLocaleString());payCode.value=rCode.value.toUpperCase();payCard.style.display="block";}
+async function registerSchool(){let c=cInfo(curCountry);const {error}=await db.from("schools").insert({owner_name:rOwner.value,name:rName.value,code:rCode.value.trim().toUpperCase(),password:rPass.value,phone:rPhone.value,location:rLocation.value,level:rLevel.value,country:c[0],currency:c[1],status:"pending"});if(error)return alert(error.message);alert("✅ Registered! Pay "+c[1]+" "+priceFor(c[0]).toLocaleString()+" via MoMoPay Merchant Code "+MOMO_CODE);payCode.value=rCode.value.toUpperCase();payCard.style.display="block";}
 async function submitSubPayment(){let c=payCode.value.trim().toUpperCase();const {data:s}=await db.from("schools").select("*").eq("code",c).single();if(!s)return alert("Code not found");const {error}=await db.from("subscription_payments").insert({school_id:s.id,school_code:c,amount:+payAmount.value,method:payMethod.value+" "+s.currency,transaction_id:payTxn.value,phone:payPhone.value,status:"pending"});alert(error?error.message:"✅ Submitted");}
 async function submitRenew(){const {error}=await db.from("subscription_payments").insert({school_id:school.id,school_code:school.code,amount:+renAmount.value,method:renMethod.value,transaction_id:renTxn.value,phone:renPhone.value,status:"pending"});alert(error?error.message:"✅");}
 function openAdmin(){if(adminPass.value!=="smash2026")return alert("Wrong");home.style.display="none";adminApp.style.display="block";loadAdmin();}
@@ -145,7 +159,7 @@ let pq=db.from("subscription_payments").select("*,schools(name,country,currency)
 const p=await pq,ap=await db.from("subscription_payments").select("*");
 statSchools.textContent=(all.data||[]).length;statPending.textContent=(all.data||[]).filter(x=>x.status=="pending").length;statPayPending.textContent=(ap.data||[]).filter(x=>x.status=="pending").length;
 statMoney.textContent="Countries: "+[...new Set((all.data||[]).map(x=>x.country))].join(", ");
-subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> ${x.schools?.currency||""} ${x.amount.toLocaleString()} <b>${x.status}</b><br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅</button><button class="small orange" onclick="cancelPay('${x.id}')">❌</button><button class="small red" onclick="delPay('${x.id}')">🗑</button></div>`).join("")||"None";
+subPayments.innerHTML=(p.data||[]).map(x=>`<div class="item"><b>${x.schools?.name||x.school_code}</b> ${x.schools?.currency||""} ${x.amount.toLocaleString()} <b>${x.status}</b><br>${x.method||""} Txn:${x.transaction_id||""} Phone:${x.phone||""}<br><button class="small" onclick="approvePay('${x.id}','${x.school_id}')">✅</button><button class="small orange" onclick="cancelPay('${x.id}')">❌</button><button class="small red" onclick="delPay('${x.id}')">🗑</button></div>`).join("")||"None";
 schools.innerHTML=list.map(x=>`<div class="item"><b>${x.name}</b> ${x.code}<br>🎓 ${levelText(x.level)}<br>🌍 ${x.country} ${x.owner_name||""} ${x.phone||""} <b>${x.status}</b><br><button class="small dark" onclick="toggleDetails('${x.id}')">👁</button><div id="det-${x.id}" class="details" style="display:none">Owner:${x.owner_name}<br>Section:${levelText(x.level)}<br>Phone:${x.phone}<br>Location:${x.location}<br>Password:${x.password}<br>Expires:${fmt(x.expires_at)}</div><br><button class="small" onclick="approveSchool('${x.id}')">✅ Approve</button><button class="small orange" onclick="cancelSchool('${x.id}')">❌</button><button class="small red" onclick="delSchool('${x.id}')">🗑</button></div>`).join("");
 }
 async function approvePay(id,sid){await db.from("subscription_payments").update({status:"approved"}).eq("id",id);approveSchool(sid);}
