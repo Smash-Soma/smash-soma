@@ -263,4 +263,6 @@ async function addPayment(){const {error}=await db.from("payments").insert({scho
 async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${p.students?.full_name||""}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");}
 async function mark(sid,s){const {error}=await db.from("attendance").upsert({school_id:school.id,student_id:sid,status:s},{onConflict:"student_id,date"});alert(error?error.message:"✅ "+s);loadMyStats();}
 loadPrices().then(showApp);
-</script></body></html>
+let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.style.display='block';});
+async function installApp(){if(installPrompt){installPrompt.prompt();}else{alert('Tap browser menu ⋮ then Install app / Add to Home Screen');}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js'); </script></body></html>
