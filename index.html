@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmashSoma</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>SmashSoma</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Arial;background:#f1f5f9;margin:0;padding:15px}.card{background:#fff;padding:18px;border-radius:14px;margin:15px auto;max-width:700px;box-shadow:0 2px 10px #0002}
 h1,h2{color:#0f766e}h1{text-align:center}input,select,button,textarea{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px;font-family:Arial}
@@ -98,6 +99,9 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9p
 <div class="card tab" id="tabStudents"><h2>👨‍🎓 Students</h2>
 <div id="addStudentBox"><input id="stName" placeholder="Full Name"><select id="stClass"></select>
 <select id="stGender"><option>Female</option><option>Male</option></select><input id="stPhone" placeholder="Parent Phone">
+<label><b>📸 Student Photo (auto compressed)</b></label>
+<input type="file" id="stPhoto" accept="image/*" onchange="compressPhoto(event)">
+<img id="stPhotoPreview" style="width:90px;height:90px;object-fit:cover;border-radius:50%;display:none;margin:8px auto">
 <button onclick="addStudent()">➕ Add Student</button></div>
 <input id="searchStudent" placeholder="🔍 Search student/class" oninput="loadStudents()">
 <div id="students"></div></div>
@@ -146,6 +150,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9p
 <button onclick="changePassword()">Change Password</button></div></div>
 
 <script>
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
 const COUNTRIES=[["Uganda","UGX",50000],["Kenya","KES",1800],["Tanzania","TZS",35000],["Rwanda","RWF",18000],["Burundi","BIF",40000],["South Sudan","SSP",60000],["Ethiopia","ETB",1800],["Nigeria","NGN",20000],["Ghana","GHS",200],["Zambia","ZMW",350],["Malawi","MWK",25000],["Zimbabwe","USD",15],["South Africa","ZAR",270],["Cameroon","XAF",9000],["DR Congo","CDF",40000],["Somalia","USD",15],["Mozambique","MZN",950],["Botswana","BWP",200],["Namibia","NAD",270],["Angola","AOA",14000],["United States","USD",15],["United Kingdom","GBP",12],["Canada","CAD",20],["Australia","AUD",23],["India","INR",1250],["Pakistan","PKR",4200],["Bangladesh","BDT",1800],["Philippines","PHP",850],["Indonesia","IDR",240000],["Other Country","USD",15]];
 const T3=["Term 1","Term 2","Term 3"],SEM=["Semester 1","Semester 2"];
@@ -184,6 +189,8 @@ const CURR={
 function currFor(country){return CURR[country]||{name:"International Curriculum",p:["Kindergarten",...seq("Grade ",1,6)],s:seq("Grade ",7,12),terms:T3};}
 let school=JSON.parse(localStorage.getItem("smashSchool")||"null");
 let me=JSON.parse(localStorage.getItem("smashMe")||"null");
+let studentPhoto="";
+function compressPhoto(e){let file=e.target.files[0];if(!file)return;let img=new Image();img.onload=function(){let c=document.createElement("canvas");c.width=300;c.height=300;let x=c.getContext("2d");let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);studentPhoto=c.toDataURL("image/jpeg",0.7);stPhotoPreview.src=studentPhoto;stPhotoPreview.style.display="block";alert("📸 Photo compressed: "+Math.round(studentPhoto.length/1024)+"KB");};img.src=URL.createObjectURL(file);}
 let prices={},taps=0,curCountry=localStorage.getItem("smashCountry")||"Uganda",myStars=5;
 function esc(t){return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function starStr(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);}
@@ -335,13 +342,13 @@ await db.from("staff").update({password:newPass.value}).eq("id",me.id);
 }
 alert("✅ Changed");
 }
-async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_phone:stPhone.value});if(error)return alert(error.message);stName.value="";loadStudents();loadMyStats();loadAttendanceSheet();}
+async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_phone:stPhone.value,photo:studentPhoto});if(error)return alert(error.message);stName.value="";stPhoto.value="";studentPhoto="";stPhotoPreview.style.display="none";loadStudents();loadMyStats();loadAttendanceSheet();}
 async function loadStudents(){
 let q=db.from("students").select("*").eq("school_id",school.id).order("class_name").order("full_name");
 if(me.role=="Class Teacher"&&me.class_name)q=q.eq("class_name",me.class_name);
 const {data}=await q;let l=data||[];
 let s=(searchStudent.value||"").toLowerCase();let shown=s?l.filter(x=>(x.full_name+x.class_name).toLowerCase().includes(s)):l;
-students.innerHTML=shown.map(x=>`<div class="item"><b>${esc(x.full_name)}</b> ${x.class_name} ${x.gender||""} ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
+students.innerHTML=shown.map(x=>`<div class="item">${x.photo?`<img src="${x.photo}" style="width:55px;height:55px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:8px">`:"👨‍🎓 "}<b>${esc(x.full_name)}</b> ${x.class_name} ${x.gender||""} ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
 payStudent.innerHTML=l.map(x=>`<option value="${x.id}">${esc(x.full_name)} - ${x.class_name}</option>`).join("");
 }
 async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();loadMyStats();loadAttendanceSheet();}}
@@ -365,7 +372,7 @@ attInfo.innerHTML=`📅 <b>${date}</b> ${attClass.value?"| Class: <b>"+attClass.
 if(!l.length){attendance.innerHTML="No students in this class yet. Add students first.";return;}
 attendance.innerHTML=`<table><tr><th>#</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr>`+
 l.map((x,i)=>{let s=map[x.id];let badge=s=="present"?'<span class="badge">✅ Present</span>':s=="absent"?'<span class="badgeRed">❌ Absent</span>':'<span class="badgeGrey">⚪ Not Marked</span>';
-return `<tr><td>${i+1}</td><td><b>${esc(x.full_name)}</b></td><td>${x.class_name}</td><td>${badge}</td><td><button class="small" onclick="mark('${x.id}','present')">✅</button><button class="small red" onclick="mark('${x.id}','absent')">❌</button></td></tr>`;}).join("")+`</table>`;
+return `<tr><td>${i+1}</td><td>${x.photo?`<img src="${x.photo}" style="width:35px;height:35px;object-fit:cover;border-radius:50%;vertical-align:middle"> `:""}<b>${esc(x.full_name)}</b></td><td>${x.class_name}</td><td>${badge}</td><td><button class="small" onclick="mark('${x.id}','present')">✅</button><button class="small red" onclick="mark('${x.id}','absent')">❌</button></td></tr>`;}).join("")+`</table>`;
 }
 async function mark(sid,s){
 let date=attDate.value||new Date().toISOString().slice(0,10);
