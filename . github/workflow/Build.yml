@@ -1,0 +1,38 @@
+name: Build APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install and build web game
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+          ls -la dist
+      - name: Wrap with Capacitor
+        run: |
+          npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
+          echo '{"appId":"com.shin.turbo3dcar","appName":"Turbo 3d car","webDir":"dist"}' > capacitor.config.json
+          rm -f capacitor.config.ts
+          npx cap add android
+          npx cap sync android
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smash-soma-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
