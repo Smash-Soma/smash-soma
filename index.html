@@ -106,12 +106,14 @@ Reference: <b>Your School Code</b></div>
 
 <div class="card tab" id="tabStudents"><h2>👨‍🎓 Students</h2>
 <div id="addStudentBox"><input id="stName" placeholder="Full Name"><select id="stClass"></select>
-<select id="stGender"><option>Female</option><option>Male</option></select><input id="stPhone" placeholder="Parent Phone">
+<select id="stGender"><option>Female</option><option>Male</option></select>
+<input id="stParent" placeholder="Parent / Guardian Name">
+<input id="stPhone" placeholder="Parent Phone">
 <label><b>📸 Student Photo (auto compressed)</b></label>
 <input type="file" id="stPhoto" accept="image/*" onchange="compressPhoto(event)">
 <img id="stPhotoPreview" style="width:90px;height:90px;object-fit:cover;border-radius:50%;display:none;margin:8px auto">
 <button onclick="addStudent()">➕ Add Student</button></div>
-<input id="searchStudent" placeholder="🔍 Search student/class" oninput="loadStudents()">
+<input id="searchStudent" placeholder="🔍 Search student / parent / class" oninput="loadStudents()">
 <div id="students"></div></div>
 
 <div class="card tab" id="tabFees" style="display:none"><h2>💰 Fees (<span class="curText"></span>)</h2>
@@ -356,18 +358,18 @@ await db.from("staff").update({password:newPass.value}).eq("id",me.id);
 }
 alert("✅ Changed");
 }
-async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_phone:stPhone.value,photo:studentPhoto});if(error)return alert(error.message);stName.value="";stPhoto.value="";studentPhoto="";stPhotoPreview.style.display="none";loadStudents();loadMyStats();loadAttendanceSheet();loadMonthlyRegister();}
+async function addStudent(){let cls=me.role=="Class Teacher"&&me.class_name?me.class_name:stClass.value;const {error}=await db.from("students").insert({school_id:school.id,full_name:stName.value,class_name:cls,gender:stGender.value,parent_name:stParent.value,parent_phone:stPhone.value,photo:studentPhoto});if(error)return alert(error.message);stName.value="";stParent.value="";stPhone.value="";stPhoto.value="";studentPhoto="";stPhotoPreview.style.display="none";loadStudents();loadMyStats();loadAttendanceSheet();loadMonthlyRegister();}
 async function loadStudents(){
 let q=db.from("students").select("*").eq("school_id",school.id).order("class_name").order("full_name");
 if(me.role=="Class Teacher"&&me.class_name)q=q.eq("class_name",me.class_name);
 const {data}=await q;let l=data||[];
-let s=(searchStudent.value||"").toLowerCase();let shown=s?l.filter(x=>(x.full_name+x.class_name).toLowerCase().includes(s)):l;
-students.innerHTML=shown.map(x=>`<div class="item">${x.photo?`<img src="${x.photo}" style="width:55px;height:55px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:8px">`:"👨‍🎓 "}<b>${esc(x.full_name)}</b> ${x.class_name} ${x.gender||""} ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
+let s=(searchStudent.value||"").toLowerCase();let shown=s?l.filter(x=>(x.full_name+x.class_name+(x.parent_name||"")).toLowerCase().includes(s)):l;
+students.innerHTML=shown.map(x=>`<div class="item">${x.photo?`<img src="${x.photo}" style="width:55px;height:55px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:8px">`:"👨‍🎓 "}<b>${esc(x.full_name)}</b> ${x.class_name} ${x.gender||""}<br>👨‍👩‍👧 Parent: <b>${esc(x.parent_name||"-")}</b> 📞 ${x.parent_phone||""}${me.role=="Owner"||me.role.includes("Head")?`<br><button class="small red" onclick="delStudent('${x.id}')">Delete</button>`:""}</div>`).join("")||"No students";
 payStudent.innerHTML=l.map(x=>`<option value="${x.id}">${esc(x.full_name)} - ${x.class_name}</option>`).join("");
 }
 async function delStudent(id){if(confirm("Delete?")){await db.from("students").delete().eq("id",id);loadStudents();loadMyStats();loadAttendanceSheet();loadMonthlyRegister();}}
 async function addPayment(){const {error}=await db.from("payments").insert({school_id:school.id,student_id:payStudent.value,amount:+feesAmount.value,term:payTerm.value,status:"approved"});if(error)return alert(error.message);alert("✅ Saved");loadPayments();loadMyStats();}
-async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${esc(p.students?.full_name||"")}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}</div>`).join("");}
+async function loadPayments(){if(!can("fees"))return;const {data}=await db.from("payments").select("*,students(full_name,parent_name)").eq("school_id",school.id).order("created_at",{ascending:false});totalFees.textContent="Total: "+school.currency+" "+(data||[]).reduce((a,p)=>a+p.amount,0).toLocaleString();payments.innerHTML=(data||[]).map(p=>`<div class="item"><b>${esc(p.students?.full_name||"")}</b> ${school.currency} ${p.amount.toLocaleString()} ${p.term||""}<br>👨‍👩‍👧 ${esc(p.students?.parent_name||"")}</div>`).join("");}
 async function loadAttendanceSheet(){
 if(!school)return;
 if(!attDate.value)attDate.value=new Date().toISOString().slice(0,10);
@@ -386,7 +388,7 @@ attInfo.innerHTML=`📅 <b>${date}</b> ${attClass.value?"| Class: <b>"+attClass.
 if(!l.length){attendance.innerHTML="No students in this class yet. Add students first.";return;}
 attendance.innerHTML=`<table><tr><th>#</th><th>Student</th><th>Class</th><th>Status</th><th>Mark</th></tr>`+
 l.map((x,i)=>{let s=map[x.id];let badge=s=="present"?'<span class="badge">✅ Present</span>':s=="absent"?'<span class="badgeRed">❌ Absent</span>':'<span class="badgeGrey">⚪ Not Marked</span>';
-return `<tr><td>${i+1}</td><td>${x.photo?`<img src="${x.photo}" style="width:35px;height:35px;object-fit:cover;border-radius:50%;vertical-align:middle"> `:""}<b>${esc(x.full_name)}</b></td><td>${x.class_name}</td><td>${badge}</td><td><button class="small" onclick="mark('${x.id}','present')">✅</button><button class="small red" onclick="mark('${x.id}','absent')">❌</button></td></tr>`;}).join("")+`</table>`;
+return `<tr><td>${i+1}</td><td>${x.photo?`<img src="${x.photo}" style="width:35px;height:35px;object-fit:cover;border-radius:50%;vertical-align:middle"> `:""}<b>${esc(x.full_name)}</b><br><small>👨‍👩‍👧 ${esc(x.parent_name||"")}</small></td><td>${x.class_name}</td><td>${badge}</td><td><button class="small" onclick="mark('${x.id}','present')">✅</button><button class="small red" onclick="mark('${x.id}','absent')">❌</button></td></tr>`;}).join("")+`</table>`;
 }
 async function loadMonthlyRegister(){
 if(!school)return;
@@ -401,7 +403,7 @@ const st=await q;let l=st.data||[];
 const at=await db.from("attendance").select("*").eq("school_id",school.id).gte("date",start).lte("date",end);
 if(at.error){monthlyRegister.textContent=at.error.message;return;}
 let map={};(at.data||[]).forEach(x=>map[x.student_id+"_"+x.date]=x.status);
-let head=`<tr><th>#</th><th>Student</th><th>Class</th>`;
+let head=`<tr><th>#</th><th>Student</th><th>Parent</th><th>Class</th>`;
 for(let d=1;d<=days;d++)head+=`<th>${d}</th>`;
 head+=`<th>✅ Total</th><th>❌ Total</th></tr>`;
 let rows=l.map((x,i)=>{
@@ -413,7 +415,7 @@ if(s=="present"){p++;cells+=`<td style="background:#dcfce7">✅</td>`;}
 else if(s=="absent"){a++;cells+=`<td style="background:#fee2e2">❌</td>`;}
 else cells+=`<td>-</td>`;
 }
-return `<tr><td>${i+1}</td><td><b>${esc(x.full_name)}</b></td><td>${x.class_name}</td>${cells}<td><b>${p}</b></td><td><b>${a}</b></td></tr>`;
+return `<tr><td>${i+1}</td><td><b>${esc(x.full_name)}</b></td><td>${esc(x.parent_name||"-")}</td><td>${x.class_name}</td>${cells}<td><b>${p}</b></td><td><b>${a}</b></td></tr>`;
 }).join("");
 monthlyRegister.innerHTML=`<p style="text-align:center"><b>${regMonth.value}</b> | ${days} days | ${attClass.value||"All Classes"}</p><table>${head}${rows}</table>`;
 }
