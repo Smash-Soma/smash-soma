@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9p
 @media print{body{background:#fff}.menu,button{display:none}.card{box-shadow:none}}
 </style></head><body>
 <div style="text-align:center"><img src="icon-512.png" alt="SmashSoma" style="width:110px;height:110px;border-radius:24px"></div>
-<h1>🎓 SmashSoma</h1><p style="text-align:center">Smash Paperwork. Manage Your School Easily. 🌍</p>
+<h1>🎓 SmashSoma v9</h1><p style="text-align:center">💱 Daily Exchange<br>Smash Paperwork. Manage Your School Easily. 🌍</p>
 <div class="card" style="text-align:center"><button class="dark" onclick="installApp()">📲 Install SmashSoma App</button><button class="gold" onclick="shareApp()">📤 Share SmashSoma</button><p><b>smash-soma.github.io/smash-soma</b></p></div>
 <div id="home">
 <div class="card"><h2>🌍 Country</h2><select id="countrySel" onchange="setCountry()"></select><p id="currInfo" style="text-align:center"></p><p style="text-align:center">Subscription: <b><span class="curText">UGX</span> <span class="priceText">200,000</span> / 12 Months</b><br>🎁 <b>7 Days FREE Trial</b> - view only until paid</p></div>
@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:9p
 <div class="card tab" id="tabSettings" style="display:none"><h2>⚙️ School Details</h2><input id="eOwner" placeholder="Director"><input id="eName" placeholder="School Name"><input id="ePhone" placeholder="Phone"><input id="eLocation" placeholder="Location"><select id="eLevel"><option value="primary">Primary Section</option><option value="secondary">Secondary Section</option><option value="both">Primary & Secondary</option></select><button onclick="saveMyDetails()">💾 Save School Details</button>
 <h3>🔐 Change My Password</h3><input id="oldPass" type="password" placeholder="Old Password"><input id="newPass" type="password" placeholder="New Password"><input id="confirmPass" type="password" placeholder="Confirm"><button onclick="changePassword()">Change Password</button></div></div>
 <script>
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=9");
 let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;});
 async function installApp(){if(window.matchMedia("(display-mode: standalone)").matches)return alert("✅ SmashSoma already installed");if(!deferredPrompt)return alert("📲 To install:\n1. Open in Chrome\n2. Tap menu ⋮\n3. Tap Install app / Add to Home screen");deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}
 const db=supabase.createClient("https://vrtfmsuyjmahwplcbioe.supabase.co","sb_publishable_az0Zr9ael_NM7zOUQ5UimA_qEQMm2vd");
@@ -83,7 +83,7 @@ function renderReviews(l){if(!l.length){avgStars.textContent="No ratings yet. Be
 function cInfo(n){return COUNTRIES.find(c=>c[0]==n)||COUNTRIES[0];}
 function niceRound(v){if(v>=10000)return Math.round(v/500)*500;if(v>=1000)return Math.round(v/100)*100;if(v>=100)return Math.round(v/10)*10;return Math.max(1,Math.round(v));}
 function priceFor(n){let c=cInfo(n),base=prices.UGX||200000;if(c[1]=="UGX")return base;if(rates[c[1]])return niceRound(base*rates[c[1]]);return c[2];}
-async function loadRates(){let today=new Date().toISOString().slice(0,10);try{let s=JSON.parse(localStorage.getItem("smashRates")||"null");if(s&&s.day==today){rates=s.rates;rateDay=s.day;return;}let r=await fetch("https://open.er-api.com/v6/latest/UGX"),d=await r.json();if(d.rates){rates=d.rates;rateDay=today;localStorage.setItem("smashRates",JSON.stringify({day:today,rates:rates}));}}catch(e){}}
+async function loadRates(){let today=new Date().toISOString().slice(0,10);try{let s=JSON.parse(localStorage.getItem("smashRates")||"null");if(s&&s.day==today&&s.rates.KES){rates=s.rates;rateDay=s.day;return;}}catch(e){}for(let u of["https://open.er-api.com/v6/latest/UGX","https://api.exchangerate-api.com/v4/latest/UGX"]){try{let r=await fetch(u,{cache:"no-store"}),d=await r.json();if(d.rates&&d.rates.KES){rates=d.rates;rateDay=today;localStorage.setItem("smashRates",JSON.stringify({day:today,rates:rates}));return;}}catch(e){}}rateDay="failed - check internet";}
 function levelText(l){return l=="primary"?"Primary Section":l=="secondary"?"Secondary Section":"Primary & Secondary";}
 function getClasses(){let cu=currFor(school?.country||curCountry),l=school?.level||"both";return l=="primary"?cu.p:l=="secondary"?cu.s:[...cu.p,...cu.s];}
 function fillClasses(){stClass.innerHTML=getClasses().map(c=>`<option>${c}</option>`).join("");staffClass.innerHTML='<option value="">No Class / Not Class Teacher</option>'+getClasses().map(c=>`<option>${c}</option>`).join("");let old=attClass.value;attClass.innerHTML='<option value="">All Classes</option>'+getClasses().map(c=>`<option>${c}</option>`).join("");attClass.value=me&&me.role=="Class Teacher"&&me.class_name?me.class_name:old;renderClassButtons();}
